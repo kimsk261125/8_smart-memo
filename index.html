@@ -252,4 +252,120 @@ openMemo=function(id){diaryTab='memo';document.querySelector('main').classList.r
 // Prevent older 10-page restriction in dated mode; new page is always blank.
 // Restore cover as the entry screen.
 diarySwitch('cover');
-</script></body></html>
+</script>
+<style>
+/* v1.5.1: compact year calendar and top-positioned writing canvas */
+.monthGrid .calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;min-width:0}
+.monthGrid .calendarGrid button{min-width:0;width:100%;padding:4px 0;font-size:clamp(9px,1.7vw,12px);border-radius:5px;white-space:nowrap}
+.monthGrid .diaryCard{min-width:0;overflow:hidden;padding:5px}
+.monthGrid .weekday{font-size:10px;text-align:center}
+@media(max-width:650px){.monthGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:390px){.monthGrid{grid-template-columns:1fr!important}}
+body.diary-writing #editView{display:flex!important;flex-direction:column}
+body.diary-writing #editView>.drawpanel{order:-5}
+body.diary-writing #editView>#title{order:-4}
+body.diary-writing #editView>#category{order:-3}
+body.diary-writing #editView>#content{order:-2}
+body.diary-writing #editView>.extras{order:0}
+.diary-jump,.page-jump{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.diary-jump button{padding:7px 10px;font-size:12px}
+.page-jump select{width:auto;min-width:125px;padding:7px}
+</style>
+<script>
+/* v1.5.1 compatibility layer. Existing data keys and drawing engine retained. */
+(function(){
+const LAST_TAB_KEY='sg_diary_last_tab_v151';
+const tabs=['cover','calendar','annual','monthly','weekly','daily','memo'];
+const baseSwitch=diarySwitch;
+diarySwitch=function(tab){
+  baseSwitch(tab);
+  try{sessionStorage.setItem(LAST_TAB_KEY,tab);localStorage.setItem(LAST_TAB_KEY,tab)}catch(e){}
+  if(tab==='daily'||tab==='memo'){
+    const edit=document.getElementById('editView');
+    if(!edit.classList.contains('hidden')){
+      document.body.classList.add('diary-writing','writing-mode');
+      const drawing=edit.querySelector('.drawpanel');
+      if(drawing){
+        let jump=drawing.querySelector('.page-jump');
+        if(!jump){jump=document.createElement('div');jump.className='page-jump';jump.innerHTML='<label>필기 페이지 이동 <select aria-label="필기 페이지 선택"></select></label>';drawing.querySelector('.toolbar:nth-of-type(2)')?.append(jump);}
+        const sel=jump.querySelector('select');
+        if(sel){sel.replaceChildren();pages.forEach((_,i)=>{let o=new Option((i+1)+'페이지',String(i));sel.add(o)});sel.value=String(pageIndex);sel.onchange=()=>{syncPage();pageIndex=Number(sel.value);loadDrawing(pages[pageIndex]);updatePageCount();window.scrollTo(0,0)}}
+      }
+    }
+  }
+  const bar=document.createElement('div');bar.className='diary-jump';
+  for(const t of tabs){if(t===tab)continue;const names={cover:'표지',calendar:'연도',annual:'연간',monthly:'월간',weekly:'주간',daily:'일일',memo:'메모장'};let b=document.createElement('button');b.textContent=names[t]+' →';b.onclick=()=>diarySwitch(t);bar.append(b)}
+  if(tab!=='daily' && tab!=='memo')pane.prepend(bar);
+};
+const originalCalendar=diaryCalendar;
+diaryCalendar=function(){
+  originalCalendar();
+  const heading=pane.querySelector('h2');if(heading)heading.textContent='2026년 12월 ~ 2035년 12월 연도 달력';
+  const yearbar=pane.querySelector('.yearButtons');
+  if(yearbar){
+    yearbar.replaceChildren();
+    for(let y=2026;y<=2035;y++){let b=diaryBtn(y+'년',()=>{diaryYear=y;diarySwitch('calendar')});if(y===diaryYear)b.classList.add('chosen');yearbar.append(b)}
+  }
+  if(diaryYear===2026){
+    const monthGrid=pane.querySelector('.monthGrid');
+    if(monthGrid)Array.from(monthGrid.children).slice(0,11).forEach(e=>e.remove());
+  }
+};
+const oldAnnual=diaryAnnual;
+diaryAnnual=function(){oldAnnual();const a=pane.querySelector('.diaryActions');if(a){a.replaceChildren();for(let y=2026;y<=2035;y++)a.append(diaryBtn(y+'년',()=>{diaryYear=y;diarySwitch('annual')}))}};
+const oldPicker=monthPicker;
+monthPicker=function(c){oldPicker(c);const y=c.querySelector('select');if(y){y.replaceChildren();for(let n=2026;n<=2035;n++)y.add(new Option(n+'년',n));y.value=String(diaryYear)}};
+const oldMonthCalendar=monthCalendar;
+monthCalendar=function(year,month,host,compact){
+  oldMonthCalendar(year,month,host,compact);
+  if(year===2026&&month<12){host.querySelector('.calendarGrid')?.remove();return}
+  host.querySelectorAll('.calendarGrid button').forEach(b=>{const day=parseInt(b.textContent,10);if(!Number.isFinite(day))return;b.onclick=()=>{diaryYear=year;diaryMonth=month;diaryDate=year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');diarySwitch('daily');window.scrollTo(0,0)}});
+};
+const oldCount=updatePageCount;
+updatePageCount=function(){oldCount();document.querySelectorAll('.page-jump select').forEach(sel=>{sel.replaceChildren();pages.forEach((_,i)=>sel.add(new Option((i+1)+'페이지',String(i))));sel.value=String(pageIndex)})};
+const oldMemo=diaryMemo;
+diaryMemo=function(){oldMemo();const start=pane.querySelector('button');if(start){start.textContent='✍️ 손글씨 메모 작성';}};
+const oldNew=newMemo;
+newMemo=function(){oldNew();document.body.classList.add('diary-writing');const edit=document.getElementById('editView');const drawing=edit.querySelector('.drawpanel');if(drawing){let jump=drawing.querySelector('.page-jump');if(!jump){jump=document.createElement('div');jump.className='page-jump';drawing.querySelector('.toolbar:nth-of-type(2)')?.append(jump)}jump.innerHTML='<label>필기 페이지 이동 <select aria-label="필기 페이지 선택"></select></label>';const sel=jump.querySelector('select');sel.onchange=()=>{syncPage();pageIndex=Number(sel.value);loadDrawing(pages[pageIndex]);updatePageCount()};updatePageCount()}};
+const oldOpen=openMemo;
+openMemo=function(id){oldOpen(id);document.body.classList.add('diary-writing');newMemoPageSelect()};
+function newMemoPageSelect(){
+ const drawing=document.querySelector('#editView .drawpanel');if(!drawing)return;
+ let jump=drawing.querySelector('.page-jump');if(!jump){jump=document.createElement('div');jump.className='page-jump';drawing.querySelector('.toolbar:nth-of-type(2)')?.append(jump)}
+ jump.innerHTML='<label>필기 페이지 이동 <select aria-label="필기 페이지 선택"></select></label>';
+ jump.querySelector('select').onchange=e=>{syncPage();pageIndex=Number(e.target.value);loadDrawing(pages[pageIndex]);updatePageCount()};
+ updatePageCount();
+}
+const oldDiarySave=diarySave;
+diarySave=function(show){oldDiarySave(show)}; // Keep existing completion message.
+const oldRestore=restoreFile;
+restoreFile=async function(ev){
+ const file=ev.target.files[0];if(!file)return;
+ try{
+  const obj=JSON.parse(await file.text());
+  if(obj.app==='sg-smart-diary'&&obj.diary&&typeof obj.diary==='object'&&Array.isArray(obj.memos)){
+   if(!confirm('다이어리와 메모를 백업 내용으로 복원할까요?'))return;
+   const prevDiary=JSON.stringify(diary),prevMemos=JSON.stringify(memos);
+   try{
+    diary=JSON.parse(JSON.stringify(obj.diary));memos=obj.memos;
+    diaryPersist();persist();alert('복원 완료!');diarySwitch('cover');
+   }catch(e){diary=JSON.parse(prevDiary);memos=JSON.parse(prevMemos);alert('복원 실패: '+e.message)}
+  }else await oldRestore(ev);
+ }catch(e){alert('복원 실패: '+e.message)}
+ finally{ev.target.value=''}
+};
+const restoreBtn=document.querySelector('#listView button[onclick*="restore"]');
+if(restoreBtn)restoreBtn.onclick=()=>document.getElementById('restore').click();
+const bar=document.querySelector('#diaryBottom');
+if(bar){
+ const restoreButton=document.createElement('button');restoreButton.textContent='🔄 복원';
+ restoreButton.onclick=()=>document.getElementById('restore').click();
+ bar.append(restoreButton);
+}
+const last=(()=>{try{return localStorage.getItem(LAST_TAB_KEY)}catch(e){return null}})();
+diaryYear=Math.max(2026,Math.min(2035,diaryYear));
+if(last&&tabs.includes(last))diarySwitch(last);
+else diarySwitch('cover');
+})();
+</script>
+</body></html>
