@@ -368,4 +368,84 @@ if(last&&tabs.includes(last))diarySwitch(last);
 else diarySwitch('cover');
 })();
 </script>
-</body></html>
+<style id="sg-v152-style">
+/* Keep the writing surface above text inputs in both writing tabs. */
+body.sg-writing-top #editView:not(.hidden){display:flex!important;flex-direction:column!important;gap:7px}
+body.sg-writing-top #editView>.drawpanel{order:0!important;width:100%;margin-top:0!important}
+body.sg-writing-top #editView>#title{order:1!important;width:100%}
+body.sg-writing-top #editView>#category{order:2!important;width:100%}
+body.sg-writing-top #editView>#content{order:3!important;width:100%}
+body.sg-writing-top #editView>.extras{order:4!important}
+body.sg-writing-top #editView>.toolbar{order:5!important}
+body.sg-writing-top #editView>#status{order:6!important}
+.sg-page-select{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0}
+.sg-page-select select{width:auto;min-width:115px;max-width:180px;padding:7px}
+</style>
+<script id="sg-v152-script">
+(function(){
+  function pageMenu(){
+    const panel=document.querySelector('#editView .drawpanel');
+    if(!panel)return;
+    // Replace the older experimental dropdown to avoid duplicate controls.
+    panel.querySelectorAll('.page-jump').forEach(el=>el.remove());
+    let wrap=panel.querySelector('.sg-page-select');
+    if(!wrap){
+      wrap=document.createElement('label');wrap.className='sg-page-select';
+      wrap.append(document.createTextNode('페이지 선택 '));
+      const sel=document.createElement('select');sel.setAttribute('aria-label','필기 페이지 바로 이동');wrap.append(sel);
+      const heading=panel.querySelector('.drawing-heading');
+      if(heading)heading.after(wrap);else panel.prepend(wrap);
+    }
+    const sel=wrap.querySelector('select');
+    sel.replaceChildren();
+    pages.forEach((_,i)=>sel.add(new Option((i+1)+'페이지',String(i))));
+    sel.value=String(pageIndex);
+    sel.onchange=()=>{
+      if(activePointerId!==null){sel.value=String(pageIndex);return;}
+      syncPage();pageIndex=Number(sel.value);
+      loadDrawing(pages[pageIndex]||null);updatePageCount();
+    };
+  }
+  function showWritingTop(){
+    document.body.classList.add('sg-writing-top');
+    pageMenu();
+    requestAnimationFrame(()=>{
+      const panel=document.querySelector('#editView .drawpanel');
+      if(panel && !document.getElementById('editView').classList.contains('hidden')){
+        panel.scrollIntoView({block:'start',behavior:'instant'});
+        resizeCanvas();
+      }
+    });
+  }
+  const previousSwitch=diarySwitch;
+  diarySwitch=function(tab){
+    document.body.classList.remove('sg-writing-top');
+    previousSwitch(tab);
+    if(tab==='daily')showWritingTop();
+    if(tab==='memo'){
+      // Selecting Memo opens the handwriting editor immediately.
+      const create=pane.querySelector('button');
+      if(create)create.click();
+      showWritingTop();
+    }
+  };
+  const oldCount=updatePageCount;
+  updatePageCount=function(){oldCount();if(document.body.classList.contains('sg-writing-top'))pageMenu()};
+  const oldOpen=openMemo;
+  openMemo=function(id){oldOpen(id);showWritingTop()};
+  const oldNew=newMemo;
+  newMemo=function(){oldNew();if(diaryTab==='memo')showWritingTop()};
+  const oldOpenList=diaryOpen;
+  diaryOpen=function(){document.body.classList.remove('sg-writing-top');oldOpenList()};
+  // Refresh the page selector after new pages and navigation.
+  ['addPage','prevPage','nextPage','removePage'].forEach(name=>{
+    const original=({addPage,prevPage,nextPage,removePage})[name];
+    const replacement=function(){const result=original.apply(this,arguments);if(document.body.classList.contains('sg-writing-top'))pageMenu();return result};
+    if(name==='addPage')addPage=replacement;
+    if(name==='prevPage')prevPage=replacement;
+    if(name==='nextPage')nextPage=replacement;
+    if(name==='removePage')removePage=replacement;
+  });
+  document.querySelector('header .sub').textContent='v1.5.2 · 필기장 상단 배치 · 페이지 바로 이동 · 기기별 로컬 저장';
+})();
+</script></body></html>
