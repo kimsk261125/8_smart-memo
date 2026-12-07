@@ -575,4 +575,30 @@ const oldOpen=openMemo;openMemo=function(){clearSelection();const r=oldOpen.appl
 const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.4 · 올가미 편집 · 전체화면 페이지 관리 · 화면 전환 개선 · 로컬 저장';
 selectTool('pen');refreshPages();requestAnimationFrame(resizeCanvas);
 })();
+</script><style id="somi-v155-layout">
+/* Open directly into the writing workspace; controls remain accessible. */
+body.somi-focus #editView{display:flex!important;flex-direction:column!important;gap:0!important}
+body.somi-focus #editView>.drawpanel{order:-10!important;width:100%!important}
+body.somi-focus #somiFocusBar{top:0!important}
+body.somi-focus #somiEditBar{top:42px!important}
+body.somi-focus #somiZoomFrame{width:100%!important;max-height:none!important;overflow:auto!important}
+body.somi-focus #paperSurface{width:100%;min-height:0!important}
+body.somi-focus #drawing{height:calc(100dvh - 160px)!important;min-height:220px!important}
+@media(max-width:650px){body.somi-focus #drawing{height:calc(100dvh - 215px)!important}}
+</style>
+<script id="somi-v155-startup">
+(()=>{
+ const version=document.querySelector('header .sub');
+ if(version)version.textContent='v1.5.5 · 실행 즉시 전체화면 필기 · 올가미 편집 · 로컬 저장';
+ // Initialize a blank editing view without saving or changing any stored memo.
+ // The existing newMemo wrapper activates the dedicated focus layout.
+ requestAnimationFrame(()=>{
+  try{
+   newMemo();
+   document.body.classList.add('somi-focus');
+   window.scrollTo(0,0);
+   requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas()});
+  }catch(err){console.error('필기 화면 초기화 오류',err)}
+ });
+})();
 </script></body></html>
