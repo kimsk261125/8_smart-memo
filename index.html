@@ -535,7 +535,7 @@ const $=id=>document.getElementById(id);
 let tool='pen', polygon=[], selected=[], moving=false, moved=false, moveStart=null, beforeMove=[], clipboard=null;
 const drawing=$('drawing'), frame=$('somiZoomFrame');
 function tell(s){$('somiSelectionHint').textContent=s}
-function selectTool(t){tool=t;polygon=[];moving=false;drawing.style.cursor=t==='lasso'?'crosshair':'auto';$('smLasso').classList.toggle('on',t==='lasso');$('smPen').classList.toggle('on',t==='pen');overlay();tell(t==='lasso'?'펜슬로 필기를 둘러싸서 선택':'')}
+function selectTool(t){hideSelectionMenu();tool=t;polygon=[];moving=false;drawing.style.cursor=t==='lasso'?'crosshair':'auto';$('smLasso').classList.toggle('on',t==='lasso');$('smPen').classList.toggle('on',t==='pen');overlay();tell(t==='lasso'?'펜슬로 필기를 둘러싸서 선택':'')}
 function polyContains(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1]+1e-12)+a[0]))inside=!inside}return inside}
 function strokeSelected(st,poly){if(!st.points||!st.points.length)return false;return st.points.some(p=>polyContains(p,poly))}
 function overlay(){if(!drawing.width||!drawing.height)return;ctx.save();ctx.lineWidth=1.5;ctx.setLineDash([7,5]);ctx.strokeStyle='#b44e83';if(polygon.length){ctx.beginPath();polygon.forEach((p,i)=>i?ctx.lineTo(p[0]*drawing.width,p[1]*drawing.height):ctx.moveTo(p[0]*drawing.width,p[1]*drawing.height));ctx.stroke()}selected.forEach(i=>{const st=strokes[i];if(!st||!st.points?.length)return;const xs=st.points.map(p=>p[0]*drawing.width),ys=st.points.map(p=>p[1]*drawing.height);ctx.strokeRect(Math.min(...xs)-5,Math.min(...ys)-5,Math.max(8,Math.max(...xs)-Math.min(...xs)+10),Math.max(8,Math.max(...ys)-Math.min(...ys)+10))});ctx.restore()}
@@ -546,9 +546,39 @@ function isInput(ev){return acceptsPointer(ev)&&!(ev.pointerType==='mouse'&&ev.b
 let pointer=null;
 drawing.addEventListener('pointerdown',e=>{if(tool!=='lasso'||!isInput(e))return;e.preventDefault();e.stopImmediatePropagation();if(pointer!==null)return;pointer=e.pointerId;try{drawing.setPointerCapture(pointer)}catch(_){};const p=point(e);moving=selected.some(i=>{const st=strokes[i];return st?.points?.some(pt=>Math.hypot((pt[0]-p[0])*drawing.width,(pt[1]-p[1])*drawing.height)<18)});moveStart=p;moved=false;if(moving){beforeMove=selected.map(i=>({i,points:strokes[i].points.map(q=>q.slice())}))}else{selected=[];polygon=[p]}redraw()},{capture:true,passive:false});
 drawing.addEventListener('pointermove',e=>{if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();const p=point(e);if(moving){const dx=p[0]-moveStart[0],dy=p[1]-moveStart[1];beforeMove.forEach(({i,points})=>{if(strokes[i])strokes[i].points=points.map(q=>[Math.max(0,Math.min(1,q[0]+dx)),Math.max(0,Math.min(1,q[1]+dy))])});moved=true}else polygon.push(p);redraw()},{capture:true,passive:false});
-function endLasso(e){if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pointer=null;if(!moving&&polygon.length>2){selected=strokes.map((st,i)=>strokeSelected(st,polygon)?i:-1).filter(i=>i>=0);tell(selected.length+'개 획 선택됨')}else if(moving&&moved){hasDrawing=strokes.length>0;tell('선택한 필기 이동 완료')}polygon=[];moving=false;redraw()}
+function endLasso(e){if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pointer=null;if(!moving&&polygon.length>2){selected=strokes.map((st,i)=>strokeSelected(st,polygon)?i:-1).filter(i=>i>=0);tell(selected.length+'개 획 선택됨')}else if(moving&&moved){hasDrawing=strokes.length>0;tell('선택한 필기 이동 완료')}polygon=[];moving=false;redraw();showSelectionMenu()}
 drawing.addEventListener('pointerup',endLasso,{capture:true,passive:false});drawing.addEventListener('pointercancel',endLasso,{capture:true,passive:false});
-function clearSelection(){selected=[];polygon=[];redraw()}
+function clearSelection(){selected=[];polygon=[];redraw();hideSelectionMenu()}
+const selectionMenu=document.createElement('div');selectionMenu.id='smSelectionMenu';selectionMenu.setAttribute('role','toolbar');selectionMenu.setAttribute('aria-label','선택한 필기 편집');selectionMenu.innerHTML='<button type="button" data-action="copy">📋 복사</button><button type="button" data-action="move">↗ 이동</button><button type="button" data-action="cut">✂️ 자르기</button><button type="button" data-action="paste">📌 붙여넣기</button><button type="button" data-action="delete">🗑️ 삭제</button>';
+document.body.append(selectionMenu);
+let selectionUndo=null;
+function hideSelectionMenu(){selectionMenu.style.display='none'}
+function showSelectionMenu(){
+ if(!selected.length||tool!=='lasso'){hideSelectionMenu();return}
+ const pts=selected.flatMap(i=>strokes[i]?.points||[]);if(!pts.length){hideSelectionMenu();return}
+ const rect=drawing.getBoundingClientRect();const minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1]));
+ selectionMenu.style.display='flex';const w=selectionMenu.offsetWidth||310;
+ selectionMenu.style.left=Math.max(6,Math.min(innerWidth-w-6,rect.left+(minX+maxX)*rect.width/2-w/2))+'px';
+ selectionMenu.style.top=Math.max(6,Math.min(innerHeight-55,rect.top+minY*rect.height-55))+'px';
+}
+selectionMenu.addEventListener('click',e=>{
+ const action=e.target.closest('button')?.dataset.action;if(!action)return;
+ if(action==='copy')$('smCopy').click();
+ if(action==='paste')$('smPaste').click();
+ if(action==='move')$('smMove').click();
+ if(action==='cut'||action==='delete'){
+  if(!selected.length)return;
+  selectionUndo=JSON.stringify(strokes);
+  if(action==='cut')clipboard=selected.map(i=>JSON.parse(JSON.stringify(strokes[i])));
+  const indices=new Set(selected);strokes=strokes.filter((_,i)=>!indices.has(i));hasDrawing=strokes.length>0;
+  clearSelection();tell(action==='cut'?'잘라내기 완료 · 붙여넣기 가능':'선택한 필기 삭제 완료');
+ }
+ if(action==='paste')showSelectionMenu();
+});
+const previousUndo=$('smUndo').onclick;
+// The selection history restores only this page's in-memory strokes; normal undo remains available.
+$('smUndo').addEventListener('click',e=>{if(!selectionUndo)return;e.stopImmediatePropagation();strokes=JSON.parse(selectionUndo);selectionUndo=null;hasDrawing=strokes.length>0;clearSelection();tell('선택 편집 되돌림')},{capture:true});
+window.addEventListener('resize',hideSelectionMenu);
 $('smPen').onclick=()=>selectTool('pen');$('smLasso').onclick=()=>selectTool('lasso');
 $('smCopy').onclick=()=>{if(!selected.length){tell('먼저 올가미로 선택해줘');return}clipboard=selected.map(i=>JSON.parse(JSON.stringify(strokes[i])));tell(clipboard.length+'개 획 복사됨')};
 $('smPaste').onclick=()=>{if(!clipboard?.length){tell('복사한 필기가 없어');return}syncPage();const pasted=clipboard.map(st=>({...JSON.parse(JSON.stringify(st)),points:st.points.map(p=>[Math.min(1,p[0]+.035),Math.min(1,p[1]+.035)])}));const start=strokes.length;strokes.push(...pasted);selected=pasted.map((_,i)=>start+i);clipboard=JSON.parse(JSON.stringify(pasted));hasDrawing=true;redraw();tell('붙여넣기 완료 · 선택 영역을 끌어 이동 가능')};
@@ -684,5 +714,72 @@ recog.onclick=()=>{panel.hidden=!panel.hidden};
 $('smCloseText').onclick=()=>panel.hidden=true;
 $('smInsertText').onclick=()=>{const t=$('smRecognizedText').value.trim();if(!t){alert('추가할 텍스트를 입력해줘.');return}const dest=$('content');dest.value+=(dest.value?'\n':'')+t;dest.dispatchEvent(new Event('input',{bubbles:true}));alert('텍스트 입력창에 추가했어. 저장 버튼을 눌러 보관해줘.')};
 const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.6 · A4 PDF 내보내기 · 손가락 스크롤 · 필기 화면 복원 개선';
+})();
+</script><style id="somi-v157-css">
+/* Fixed tool strip in the viewport, with writing canvas below it. */
+body.somi-focus #somiFocusBar{position:sticky!important;top:0!important;z-index:102!important}
+body.somi-focus #somiEditBar{position:sticky!important;top:43px!important;z-index:101!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;white-space:nowrap;min-height:43px;scrollbar-width:thin}
+body.somi-focus #somiEditBar button,body.somi-focus #somiEditBar select{flex:0 0 auto}
+body.somi-focus .drawpanel{overflow:visible!important}
+body.somi-focus #somiZoomFrame{overflow:visible!important}
+body.somi-focus #drawing{height:calc(100dvh - 125px)!important;min-height:420px!important}
+#smSelectionMenu{display:none;position:fixed;z-index:999;max-width:calc(100vw - 12px);gap:3px;padding:5px;border-radius:12px;border:1px solid #d89dbb;background:#fff9fc;box-shadow:0 4px 18px #0003;overflow-x:auto;white-space:nowrap}
+#smSelectionMenu button{flex:0 0 auto;font-size:12px;padding:8px 9px}
+</style>
+<script id="somi-v157-js">
+(()=>{
+const $=id=>document.getElementById(id), old=$('smPdf');if(!old)return;
+// Generate a real offline A4 PDF directly; avoid window.open/document.write blank screens on iPad.
+function bytes(s){return new TextEncoder().encode(s)}
+function buildPdf(images){
+ const parts=[],offsets=[0];let length=0;
+ const push=x=>{const b=typeof x==='string'?bytes(x):x;parts.push(b);length+=b.length};
+ push('%PDF-1.4\n');
+ const count=2+images.length*3;
+ const obj=(id,fn)=>{offsets[id]=length;push(id+' 0 obj\n');fn();push('\nendobj\n')};
+ obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>push('<< /Type /Pages /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ') +'] /Count '+images.length+' >>'));
+ images.forEach((img,i)=>{
+  const page=3+i*3,stream=page+1,photo=page+2;
+  obj(page,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im'+i+' '+photo+' 0 R >> >> /Contents '+stream+' 0 R >>'));
+  const cmd=bytes('q\n595.28 0 0 841.89 0 0 cm\n/Im'+i+' Do\nQ\n');
+  obj(stream,()=>{push('<< /Length '+cmd.length+' >>\nstream\n');push(cmd);push('endstream')});
+  obj(photo,()=>{push('<< /Type /XObject /Subtype /Image /Width 794 /Height 1123 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');push(img);push('\nendstream')});
+ });
+ const xref=length;push('xref\n0 '+(count+1)+'\n0000000000 65535 f \n');
+ for(let i=1;i<=count;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ push('trailer\n<< /Size '+(count+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});
+}
+function imagePage(raw,type,gap){
+ const c=document.createElement('canvas');c.width=794;c.height=1123;const x=c.getContext('2d');
+ x.fillStyle='white';x.fillRect(0,0,794,1123);
+ const drawing=$('drawing');const sx=794/Math.max(1,drawing.width),gapPx=Math.max(10,Number(gap)||30)*sx;
+ if(type==='line'||type==='grid'){
+  x.strokeStyle='#c5d5e7';x.lineWidth=.7;
+  if(type==='grid')for(let a=gapPx;a<794;a+=gapPx){x.beginPath();x.moveTo(a,0);x.lineTo(a,1123);x.stroke()}
+  for(let a=gapPx;a<1123;a+=gapPx){x.beginPath();x.moveTo(0,a);x.lineTo(794,a);x.stroke()}
+ }
+ let ink=[];try{let data=typeof raw==='string'?JSON.parse(raw):raw;if(Array.isArray(data))ink=data}catch(_){}
+ for(const st of ink){if(!Array.isArray(st.points)||!st.points.length)continue;
+  x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=st.erase?'white':st.color||'#483447';x.lineWidth=Math.max(.3,Number(st.size)||2.5)*sx;
+  if(st.erase&&st.rectSize){const h=st.rectSize*sx/2;x.fillStyle='white';st.points.forEach(p=>x.fillRect(p[0]*794-h,p[1]*1123-h,2*h,2*h))}
+  else{x.beginPath();st.points.forEach((p,j)=>j?x.lineTo(p[0]*794,p[1]*1123):x.moveTo(p[0]*794,p[1]*1123));if(st.points.length===1)x.lineTo(st.points[0][0]*794+.1,st.points[0][1]*1123+.1);x.stroke()}x.restore();
+ }
+ return Uint8Array.from(atob(c.toDataURL('image/jpeg',.82).split(',')[1]),c=>c.charCodeAt(0));
+}
+old.onclick=async()=>{
+ try{
+  syncPage();const docPages=pages.slice();if(!docPages.length)return alert('저장할 페이지가 없어.');
+  if(docPages.length>40&&!confirm(docPages.length+'페이지를 PDF로 만들까? 시간이 걸릴 수 있어.'))return;
+  const images=docPages.map(p=>imagePage(p,$('paperType').value,$('paperSpacing').value));
+  const blob=buildPdf(images);const name=($('title').value.trim()||'상근이의_스마트메모').replace(/[\\/:*?"<>|]/g,'_')+'.pdf';
+  const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  alert('PDF 파일을 만들었어. 다운로드 또는 공유 메뉴에서 파일 앱에 저장해줘.');
+ }catch(e){alert('전체 PDF 생성 실패: '+e.message)}
+};
+const ver=document.querySelector('header .sub');if(ver)ver.textContent='v1.5.7 · 상단 도구 고정 · 올가미 선택 메뉴 · 전체 PDF 직접 생성';
 })();
 </script></body></html>
