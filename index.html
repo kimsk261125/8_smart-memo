@@ -511,4 +511,68 @@ body.sg-writing-top #editView>#status{order:6!important}
  restorePreferences();
  const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.3 · 핑거 줌 · 넓은 필기 · 설정 기억 · 기기별 로컬 저장';
 })();
+</script><style id="somi-v154-css">
+#somiEditBar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#fff7fb;border:1px solid #efd4e1;border-radius:10px;padding:5px;margin:5px 0;position:sticky;top:0;z-index:75}
+#somiEditBar button{font-size:12px;padding:8px 9px}
+#somiEditBar select{width:auto;max-width:130px;padding:7px;font-size:12px}
+#somiEditBar .on{background:#a5487b;color:white}
+#somiSelectionHint{font-size:12px;color:#765368}
+body.somi-focus #somiEditBar{display:flex!important;position:sticky;top:43px;z-index:80}
+body.somi-focus #somiFocusBar{position:sticky;top:0;z-index:81}
+body.somi-focus .drawpanel>.toolbar{display:none!important}
+body.somi-focus #drawing{height:calc(100dvh - 155px)!important;min-height:220px!important}
+body.somi-focus #somiZoomFrame{max-height:calc(100dvh - 155px);overflow:auto}
+@media(max-width:600px){#somiEditBar button{font-size:11px;padding:7px}body.somi-focus #drawing{height:calc(100dvh - 195px)!important}}
+</style>
+<script id="somi-v154-js">
+(()=>{
+const panel=document.querySelector('#editView .drawpanel');if(!panel)return;
+const focusBar=document.getElementById('somiFocusBar');
+const bar=document.createElement('div');bar.id='somiEditBar';
+bar.innerHTML='<button type="button" id="smPen">✏️ 펜</button><button type="button" id="smLasso">⭕ 올가미</button><button type="button" id="smCopy">복사</button><button type="button" id="smPaste">붙여넣기</button><button type="button" id="smMove">↗ 이동</button><button type="button" id="smDelete">선택 삭제</button><button type="button" id="smUndo">↶</button><button type="button" id="smAdd">＋ 페이지</button><select id="smPages" aria-label="페이지 선택"></select><button type="button" id="smRemove">페이지 삭제</button><span id="somiSelectionHint"></span>';
+if(focusBar)focusBar.after(bar);else panel.prepend(bar);
+const $=id=>document.getElementById(id);
+let tool='pen', polygon=[], selected=[], moving=false, moved=false, moveStart=null, beforeMove=[], clipboard=null;
+const drawing=$('drawing'), frame=$('somiZoomFrame');
+function tell(s){$('somiSelectionHint').textContent=s}
+function selectTool(t){tool=t;polygon=[];moving=false;drawing.style.cursor=t==='lasso'?'crosshair':'auto';$('smLasso').classList.toggle('on',t==='lasso');$('smPen').classList.toggle('on',t==='pen');overlay();tell(t==='lasso'?'펜슬로 필기를 둘러싸서 선택':'')}
+function polyContains(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1]+1e-12)+a[0]))inside=!inside}return inside}
+function strokeSelected(st,poly){if(!st.points||!st.points.length)return false;return st.points.some(p=>polyContains(p,poly))}
+function overlay(){if(!drawing.width||!drawing.height)return;ctx.save();ctx.lineWidth=1.5;ctx.setLineDash([7,5]);ctx.strokeStyle='#b44e83';if(polygon.length){ctx.beginPath();polygon.forEach((p,i)=>i?ctx.lineTo(p[0]*drawing.width,p[1]*drawing.height):ctx.moveTo(p[0]*drawing.width,p[1]*drawing.height));ctx.stroke()}selected.forEach(i=>{const st=strokes[i];if(!st||!st.points?.length)return;const xs=st.points.map(p=>p[0]*drawing.width),ys=st.points.map(p=>p[1]*drawing.height);ctx.strokeRect(Math.min(...xs)-5,Math.min(...ys)-5,Math.max(8,Math.max(...xs)-Math.min(...xs)+10),Math.max(8,Math.max(...ys)-Math.min(...ys)+10))});ctx.restore()}
+// Preserve original ink renderer; selection guides are drawn separately.
+const originalRedraw=redraw;
+redraw=function(){originalRedraw();if(tool==='lasso')overlay()};
+function isInput(ev){return acceptsPointer(ev)&&!(ev.pointerType==='mouse'&&ev.button!==0)}
+let pointer=null;
+drawing.addEventListener('pointerdown',e=>{if(tool!=='lasso'||!isInput(e))return;e.preventDefault();e.stopImmediatePropagation();if(pointer!==null)return;pointer=e.pointerId;try{drawing.setPointerCapture(pointer)}catch(_){};const p=point(e);moving=selected.some(i=>{const st=strokes[i];return st?.points?.some(pt=>Math.hypot((pt[0]-p[0])*drawing.width,(pt[1]-p[1])*drawing.height)<18)});moveStart=p;moved=false;if(moving){beforeMove=selected.map(i=>({i,points:strokes[i].points.map(q=>q.slice())}))}else{selected=[];polygon=[p]}redraw()},{capture:true,passive:false});
+drawing.addEventListener('pointermove',e=>{if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();const p=point(e);if(moving){const dx=p[0]-moveStart[0],dy=p[1]-moveStart[1];beforeMove.forEach(({i,points})=>{if(strokes[i])strokes[i].points=points.map(q=>[Math.max(0,Math.min(1,q[0]+dx)),Math.max(0,Math.min(1,q[1]+dy))])});moved=true}else polygon.push(p);redraw()},{capture:true,passive:false});
+function endLasso(e){if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pointer=null;if(!moving&&polygon.length>2){selected=strokes.map((st,i)=>strokeSelected(st,polygon)?i:-1).filter(i=>i>=0);tell(selected.length+'개 획 선택됨')}else if(moving&&moved){hasDrawing=strokes.length>0;tell('선택한 필기 이동 완료')}polygon=[];moving=false;redraw()}
+drawing.addEventListener('pointerup',endLasso,{capture:true,passive:false});drawing.addEventListener('pointercancel',endLasso,{capture:true,passive:false});
+function clearSelection(){selected=[];polygon=[];redraw()}
+$('smPen').onclick=()=>selectTool('pen');$('smLasso').onclick=()=>selectTool('lasso');
+$('smCopy').onclick=()=>{if(!selected.length){tell('먼저 올가미로 선택해줘');return}clipboard=selected.map(i=>JSON.parse(JSON.stringify(strokes[i])));tell(clipboard.length+'개 획 복사됨')};
+$('smPaste').onclick=()=>{if(!clipboard?.length){tell('복사한 필기가 없어');return}syncPage();const pasted=clipboard.map(st=>({...JSON.parse(JSON.stringify(st)),points:st.points.map(p=>[Math.min(1,p[0]+.035),Math.min(1,p[1]+.035)])}));const start=strokes.length;strokes.push(...pasted);selected=pasted.map((_,i)=>start+i);clipboard=JSON.parse(JSON.stringify(pasted));hasDrawing=true;redraw();tell('붙여넣기 완료 · 선택 영역을 끌어 이동 가능')};
+$('smMove').onclick=()=>{if(!selected.length){tell('먼저 올가미로 선택해줘');return}selectTool('lasso');tell('선택된 필기를 펜슬로 끌어서 이동해줘')};
+$('smDelete').onclick=()=>{if(!selected.length){tell('삭제할 필기를 선택해줘');return}if(!confirm('선택한 필기만 삭제할까요?'))return;const set=new Set(selected);strokes=strokes.filter((_,i)=>!set.has(i));hasDrawing=strokes.length>0;clearSelection();tell('선택한 필기 삭제 완료')};
+$('smUndo').onclick=()=>{clearSelection();undoStroke()};
+$('smAdd').onclick=()=>{clearSelection();addPage();refreshPages()};
+$('smRemove').onclick=()=>{clearSelection();removePage();refreshPages()};
+$('smPages').onchange=()=>{if(activePointerId!==null||pointer!==null)return;syncPage();pageIndex=Number($('smPages').value);loadDrawing(pages[pageIndex]);updatePageCount();clearSelection()};
+function refreshPages(){const sel=$('smPages');sel.replaceChildren();pages.forEach((_,i)=>sel.add(new Option((i+1)+' / '+pages.length,String(i))));sel.value=String(pageIndex)}
+const previousCount=updatePageCount;updatePageCount=function(){previousCount();refreshPages()};
+const oldLoad=loadDrawing;loadDrawing=function(){selected=[];polygon=[];const v=oldLoad.apply(this,arguments);refreshPages();return v};
+// Prevent the 10-page cap from blocking normal notes; retain a reasonable safety limit.
+const originalAdd=addPage;addPage=function(){if(diaryTab==='daily')return originalAdd.apply(this,arguments);if(activePointerId!==null)return;syncPage();if(pages.length>=372){alert('최대 372페이지입니다.');return}pages.push(null);pageIndex=pages.length-1;loadDrawing(null);updatePageCount()};
+const previousCount2=updatePageCount;updatePageCount=function(){previousCount2();const b=$('addPageButton');if(b){b.disabled=pages.length>=372;b.title='최대 372페이지'}};
+// Keep pen/paper preferences, but do not silently overwrite saved note data.
+const origResize=resizeCanvas;resizeCanvas=function(){const oldW=drawing.width,oldH=drawing.height;const width=Math.max(200,Math.round(drawing.getBoundingClientRect().width));const height=Math.max(220,Math.round(drawing.getBoundingClientRect().height));if(width!==oldW||height!==oldH){drawing.width=width;drawing.height=height;redraw()}};
+window.addEventListener('orientationchange',()=>requestAnimationFrame(resizeCanvas));
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(resizeCanvas));ro.observe(drawing.parentElement)}
+// Page and memo changes clear transient selection without changing persistent data.
+const oldSwitch=diarySwitch;diarySwitch=function(tab){clearSelection();const r=oldSwitch.apply(this,arguments);requestAnimationFrame(()=>{refreshPages();resizeCanvas()});return r};
+const oldNew=newMemo;newMemo=function(){clearSelection();const r=oldNew.apply(this,arguments);requestAnimationFrame(resizeCanvas);return r};
+const oldOpen=openMemo;openMemo=function(){clearSelection();const r=oldOpen.apply(this,arguments);requestAnimationFrame(resizeCanvas);return r};
+const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.4 · 올가미 편집 · 전체화면 페이지 관리 · 화면 전환 개선 · 로컬 저장';
+selectTool('pen');refreshPages();requestAnimationFrame(resizeCanvas);
+})();
 </script></body></html>
