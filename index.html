@@ -522,4 +522,71 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.3 · 하단 고정 필기도구 · 형광펜 · 올가미 · 확대/축소 · 전체 PDF';
 })();
+</script><script id="sg-v154-data-safety">
+(function(){
+ 'use strict';
+ const DEFAULT_PAPER='line';
+ const $=id=>document.getElementById(id);
+ const legacyNew=newMemo;
+ // New blank memos use lined paper; opening an existing memo keeps its own setting.
+ newMemo=function(){legacyNew.apply(this,arguments);$('paperType').value=DEFAULT_PAPER;changePaper();};
+ const oldDiaryNew=diaryNew;
+ diaryNew=function(){oldDiaryNew.apply(this,arguments);if(diaryTab==='memo'&&!$('editView').classList.contains('hidden')){$('paperType').value=DEFAULT_PAPER;changePaper();}};
+ const oldDayRecord=dayRecord;
+ dayRecord=function(){const existed=Object.prototype.hasOwnProperty.call(diary.days,diaryDate);const d=oldDayRecord();if(!existed)d.paper=DEFAULT_PAPER;return d;};
+ // New document defaults must not overwrite paper settings on restored documents.
+ const oldResetExtras=resetExtras;
+ resetExtras=function(){oldResetExtras();$('paperType').value=DEFAULT_PAPER;changePaper();};
+ // The original diary tab switch can trigger memo creation. Restored records are accessed
+ // through the existing "불러오기" list; daily records through the dated daily calendar.
+ function storageSnapshot(){return {memo:localStorage.getItem(KEY),diary:localStorage.getItem(DIARY_KEY)};}
+ function restoreStorage(snapshot){for(const [k,v] of [[KEY,snapshot.memo],[DIARY_KEY,snapshot.diary]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}}
+ restoreFile=async function(ev){
+  const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  try{
+   const data=JSON.parse(await file.text());
+   if(!data||!Array.isArray(data.memos)||!['sg-smart-diary','sg-smart-memo'].includes(data.app))throw Error('스마트 메모/다이어리 JSON 백업 파일이 아닙니다.');
+   if(!data.memos.every(m=>m&&typeof m.id==='string'&&typeof m.title==='string'&&typeof m.content==='string'))throw Error('백업의 메모 형식이 올바르지 않습니다.');
+   const combined=data.app==='sg-smart-diary';
+   if(combined&&(!data.diary||typeof data.diary!=='object'||!data.diary.days||typeof data.diary.days!=='object'||Array.isArray(data.diary.days)))throw Error('백업의 일일 플랜 데이터가 올바르지 않습니다.');
+   const count=combined?Object.keys(data.diary.days).length:0;
+   const message=combined?`메모 ${data.memos.length}개와 일일 기록 ${count}일을 복원할까요?\n현재 메모와 다이어리 기록이 교체됩니다. 기존 자료를 먼저 백업해 주세요.`:`일반 메모 ${data.memos.length}개를 복원할까요?\n현재 일반 메모만 교체되며 일일 플랜은 유지됩니다.`;
+   if(!confirm(message))return;
+   const previous=storageSnapshot(),oldMemos=memos,oldDiary=diary;
+   try{
+    // Validate serializability before changing either persistent store.
+    const nextMemos=JSON.parse(JSON.stringify(data.memos));
+    const nextDiary=combined?JSON.parse(JSON.stringify(data.diary)):null;
+    localStorage.setItem(KEY,JSON.stringify(nextMemos));
+    if(combined)localStorage.setItem(DIARY_KEY,JSON.stringify(nextDiary));
+    memos=nextMemos;
+    if(combined)diary={cover:nextDiary.cover||{title:'',affiliation:'',name:''},notes:nextDiary.notes||{},days:nextDiary.days||{}};
+    // Clear stale editor buffers so switching tabs cannot write pre-restore ink back.
+    pages=[null];pageIndex=0;strokes=[];currentStroke=null;hasDrawing=false;
+    diaryTab='cover';diarySwitch('cover');
+    alert(combined?`복원 완료!\n일일 기록 ${count}일: 일일 탭에서 날짜 선택\n일반 메모 ${memos.length}개: 불러오기 메뉴에서 확인`:`복원 완료! 일반 메모 ${memos.length}개는 불러오기에서 확인하세요.`);
+   }catch(e){memos=oldMemos;diary=oldDiary;try{restoreStorage(previous)}catch(_){}throw e;}
+  }catch(e){alert('복원 실패: '+e.message+'\n기존 자료는 가능한 한 유지했습니다.');}
+  finally{ev.target.value='';}
+ };
+ // Keep both types of records in one backup, and explain the storage location.
+ diaryBackup=function(){
+  try{
+   if(diaryTab==='daily')diaryCapture();
+   const payload={app:'sg-smart-diary',version:2,diary,memos,exportedAt:new Date().toISOString()};
+   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='smart-diary-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+   alert('백업 파일 내보내기를 요청했어요. 파일 앱에서 저장 위치를 확인해 주세요.\n일일 플랜과 일반 메모가 함께 포함됩니다.');
+  }catch(e){alert('백업 실패: '+e.message)}
+ };
+ // The fixed dock is the main writing toolbar; give users explicit backup and help.
+ const nav=document.querySelector('.sg-dock-nav');
+ if(nav){
+  const b=document.createElement('button');b.type='button';b.textContent='📦 백업';b.onclick=()=>diaryBackup();nav.append(b);
+  const help=document.createElement('button');help.type='button';help.textContent='❔ 저장 위치';help.onclick=()=>alert('저장: 현재 아이패드 Safari의 로컬 저장소에 보관됩니다.\n일일 플랜: 일일 탭에서 날짜를 선택하세요.\n일반 메모: 불러오기 메뉴에서 확인하세요.\n백업: JSON 파일을 파일 앱에 별도로 저장해야 합니다.');nav.append(help);
+ }
+ // Ensure the current paper setting remains available for the next blank document.
+ const paper=$('paperType');paper.value=DEFAULT_PAPER;changePaper();
+ const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.4 · 저장/복원 점검 · 새 문서 줄노트 기본값';
+})();
 </script></body></html>
