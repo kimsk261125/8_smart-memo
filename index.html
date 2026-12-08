@@ -713,4 +713,85 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  new MutationObserver(adjust).observe($('editView'),{attributes:true,attributeFilter:['class']});adjust();
  const v=document.querySelector('header .sub');if(v)v.textContent='v1.5.5 · PDF 복귀/필기 보정 · 초기화 · 줄노트 40px';
 })();
+</script><style id="sg-v156-a4">
+/* Fixed A4 writing surface: display, pen coordinates and PDF share one geometry. */
+#paperSurface{width:100%;max-width:840px;margin-left:auto;margin-right:auto;aspect-ratio:210/297;min-height:0!important;height:auto!important;overflow:hidden}
+#paperSurface #drawing{width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:210/297;display:block}
+body.writing-mode #paperSurface{min-height:0!important}
+@media print{#paperSurface{max-width:none}}
+</style>
+<script id="sg-v156-script">
+(function(){
+ 'use strict';
+ const paper=document.getElementById('paperSurface');
+ const canvas=document.getElementById('drawing');
+ const W=840,H=1188; // exact 210:297 A4 logical writing coordinate space
+ // The previous resize code changed the backing height depending on device orientation.
+ // A stable backing canvas prevents saved normalized strokes changing proportions on reopen.
+ resizeCanvas=function(){
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  stableCanvasHeight=H;
+  redraw();
+ };
+ resizeCanvas();
+ // A4 preview is rendered directly from the same normalized geometry as the editor.
+ // This avoids centering a landscape-shaped writing surface in a portrait A4 page.
+ const pages=document.getElementById('sgPdfPages');
+ const pdfButton=Array.from(document.querySelectorAll('.sg-dock-nav button')).find(b=>b.textContent.includes('전체 PDF'));
+ function a4Page(raw){
+  const output=document.createElement('canvas');output.width=1050;output.height=1485;
+  const c=output.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1050,1485);
+  const paperType=document.getElementById('paperType').value;
+  const spacing=Math.max(10,Number(document.getElementById('paperSpacing').value)||40)*1.25;
+  if(paperType==='line'||paperType==='grid'){
+   c.strokeStyle='#a8c4e1';c.lineWidth=.85;c.beginPath();
+   for(let y=spacing;y<1485;y+=spacing){c.moveTo(0,y);c.lineTo(1050,y)}
+   if(paperType==='grid')for(let x=spacing;x<1050;x+=spacing){c.moveTo(x,0);c.lineTo(x,1485)}
+   c.stroke();
+  }
+  const ink=document.createElement('canvas');ink.width=1050;ink.height=1485;
+  const g=ink.getContext('2d');
+  const arr=raw?JSON.parse(raw):[];
+  if(!Array.isArray(arr))throw Error('손글씨 데이터 형식 오류');
+  for(const st of arr){
+   if(!st||!Array.isArray(st.points)||!st.points.length)continue;
+   g.save();g.globalCompositeOperation=st.erase?'destination-out':'source-over';
+   if(st.erase&&st.rectSize){
+    const size=st.rectSize*1.25,half=size/2;
+    for(let i=0;i<st.points.length;i++){
+     const a=st.points[i],b=st.points[Math.max(0,i-1)];
+     const ax=a[0]*1050,ay=a[1]*1485,bx=b[0]*1050,by=b[1]*1485;
+     const steps=Math.max(1,Math.ceil(Math.hypot(ax-bx,ay-by)/Math.max(2,size/4)));
+     for(let k=0;k<=steps;k++)g.fillRect(bx+(ax-bx)*k/steps-half,by+(ay-by)*k/steps-half,size,size);
+    }
+   }else{
+    g.lineCap='round';g.lineJoin='round';g.strokeStyle=st.color||'#1769d2';g.lineWidth=(Number(st.size)||1.5)*1.25;
+    g.beginPath();st.points.forEach((pt,i)=>i?g.lineTo(pt[0]*1050,pt[1]*1485):g.moveTo(pt[0]*1050,pt[1]*1485));
+    if(st.points.length===1){const p=st.points[0];g.lineTo(p[0]*1050+.01,p[1]*1485+.01)}
+    g.stroke();
+   }
+   g.restore();
+  }
+  c.drawImage(ink,0,0);
+  return output.toDataURL('image/png');
+ }
+ if(pdfButton)pdfButton.onclick=function(){
+  try{
+   syncPage();
+   const data=Array.isArray(window.pages)?window.pages:[];
+   // top-level lexical `pages` is also available from the original app script.
+   const source=typeof exportPages==='function'?exportPages():data;
+   if(!source.length){alert('출력할 페이지가 없습니다.');return}
+   pages.replaceChildren();
+   source.forEach((raw,i)=>{const img=new Image();img.alt=(i+1)+'페이지';img.src=a4Page(raw);pages.append(img)});
+   document.getElementById('sgPdfPreview').classList.add('open');
+   document.getElementById('sgPdfPreview').scrollTop=0;
+   document.body.style.overflow='hidden';
+  }catch(e){alert('PDF 미리보기 실패: '+e.message)}
+ };
+ // "저장 위치" is explanatory, not a folder picker. Make this explicit.
+ const help=Array.from(document.querySelectorAll('.sg-dock-nav button')).find(b=>b.textContent.includes('저장 위치'));
+ if(help){help.textContent='❔ 저장 안내';help.onclick=()=>alert('이 버튼은 폴더 선택이 아닌 저장 방식 안내입니다.\n\n메모 저장: Safari의 이 앱 전용 로컬 저장소\n일일 기록 확인: 일일 탭에서 날짜 선택\n일반 메모 확인: 불러오기 메뉴\n백업 JSON: 백업 버튼을 누른 뒤 파일 앱에서 저장\nPDF: 전체 PDF → PDF 저장·인쇄 → 공유/파일 앱 저장');}
+ const v=document.querySelector('header .sub');if(v)v.textContent='v1.5.6 · A4 필기장/PDF 일치 · 복원 손글씨 비율 안정화';
+})();
 </script></body></html>
