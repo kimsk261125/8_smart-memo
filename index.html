@@ -79,21 +79,6 @@ nav button{flex:1;white-space:nowrap}
 <link rel="icon" type="image/png" href="./icon.png">
 <style id="diaryStyles">
 #diaryNav{position:sticky;top:0;z-index:30;background:#fff4f8;border-bottom:1px solid #edc8d9;padding:8px;display:flex;gap:5px;overflow-x:auto;white-space:nowrap}#diaryNav button{font-size:12px;padding:9px 12px;flex:0 0 auto;background:#f1dce6}#diaryNav button.chosen{background:#b9578b;color:white}#diaryPane{padding:12px 14px 90px;min-height:65vh}#diaryPane h2{font-size:20px;margin:10px 0}#diaryPane .diaryCard{background:white;border:1px solid #efd6e0;border-radius:14px;padding:15px;margin:10px auto;max-width:1100px}#diaryPane input,#diaryPane textarea{margin:7px 0}#diaryPane textarea{min-height:180px}#diaryPane .calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#diaryPane .calendarGrid button{min-width:0;padding:10px 2px;border-radius:7px;background:#f9e8ef}#diaryPane .calendarGrid button.today{background:#cf75a2;color:white}#diaryPane .calendarGrid .weekday{text-align:center;font-size:12px;padding:5px}#diaryPane .monthGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#diaryPane .monthGrid button{background:#f5e1eb}#diaryPane .diaryActions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}body.diary-writing #editView{display:grid!important}body.diary-writing #editView .extras{display:none}body.diary-writing #editView>.toolbar{display:none}body.diary-writing #editView #content{min-height:65px}body.diary-writing #editView .drawpanel{margin-top:4px}body.diary-writing nav{display:none}body.diary-writing main{padding-bottom:75px}#diaryBottom{position:fixed;bottom:0;left:0;right:0;z-index:35;display:flex;justify-content:space-around;background:white;border-top:1px solid #eac9d7;padding:7px 4px max(10px,env(safe-area-inset-bottom))}#diaryBottom button{font-size:12px;padding:8px 9px;background:transparent}#diaryBottom.hidden{display:none!important}#diaryDatebar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#fff;padding:8px;border-radius:10px}#diaryDatebar input{max-width:180px;padding:7px}#diaryDatebar button{padding:8px}#diaryPane .cover{min-height:65vh;display:flex;flex-direction:column;justify-content:center;max-width:650px;text-align:center;background:linear-gradient(145deg,#f7cddd,#fff9fb);border:2px solid #e8abc8;border-radius:24px;padding:32px;margin:10px auto}#diaryPane .cover input{text-align:center;background:#ffffffd9}#diaryPane .cover label{text-align:left;font-weight:bold;margin-top:15px}#diaryPane .planTable{width:100%;border-collapse:collapse}#diaryPane .planTable td,#diaryPane .planTable th{border:1px solid #edd6e0;padding:6px}#diaryPane .planTable textarea{min-height:70px;border:0;margin:0;padding:5px}#diaryPane .planTable th{background:#fbe7f0}#diaryPane .small{font-size:12px;color:#896e7d}#diaryPane .yearButtons{display:flex;gap:6px;flex-wrap:wrap}#diaryPane .yearButtons button{background:#f2deea}#diaryPane .yearButtons button.chosen{background:#b9578b;color:white}
-</style><style id="somiMemoUpdate">
-body.somi-focus header,body.somi-focus #diaryNav,body.somi-focus #diaryPane,body.somi-focus #diaryDatebar,body.somi-focus #diaryBottom,body.somi-focus #bottomNav,body.somi-focus #listView,body.somi-focus #editView > input,body.somi-focus #editView > select,body.somi-focus #editView > textarea,body.somi-focus #editView > .extras,body.somi-focus #editView > .toolbar,body.somi-focus #editView > #status,body.somi-focus #editView > div[style],body.somi-focus .drawing-heading{display:none!important}
-body.somi-focus main{display:block!important;padding:4px!important;max-width:none!important;width:100%!important;margin:0!important}
-body.somi-focus #editView{display:block!important;min-height:100dvh!important;padding:0!important}
-body.somi-focus .drawpanel{margin:0!important;padding:5px!important;border:0!important;border-radius:0!important}
-body.somi-focus .drawpanel>.toolbar{position:relative!important;top:auto!important;margin:3px 0!important;padding:3px!important;gap:5px!important}
-body.somi-focus .drawpanel>.toolbar button{padding:7px 9px!important}
-body.somi-focus #paperSurface{min-height:0!important}
-body.somi-focus #drawing{height:calc(100dvh - 172px)!important;min-height:400px!important}
-#somiFocusBar{display:none;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:#fff4f8;position:sticky;top:0;z-index:70}
-body.somi-focus #somiFocusBar{display:flex}
-#somiFocusBar button{padding:7px 11px;font-size:13px}
-#somiZoomLabel{font-size:13px;font-weight:bold}
-#somiZoomFrame{overflow:auto;max-width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#somiZoomFrame #paperSurface{transform-origin:top left}
 </style></head><body><header><h1>🩷 상근이의 스마트 메모</h1><div class="sub">v1.5.1 · 홈 탭 추가 · 네모 지우개 · 전체화면 필기 · 기기별 로컬 저장</div></header><div id="diaryNav" aria-label="다이어리 목차"><button data-diary="cover">📖 표지</button><button data-diary="calendar">🗓️ 연도 달력</button><button data-diary="annual">📋 연간</button><button data-diary="monthly">📅 월간</button><button data-diary="weekly">🗓 주간</button><button data-diary="daily">✍️ 일일</button><button data-diary="memo">📝 메모장</button></div><section id="diaryPane"></section><div id="diaryDatebar" class="hidden"></div><div id="diaryBottom"><button onclick="diarySwitch('cover')">🏠 홈</button><button onclick="diaryNew()">＋ 새 문서</button><button onclick="diaryOpen()">📂 불러오기</button><button onclick="diarySave(true)">💾 저장</button><button onclick="diaryBackup()">📦 백업</button></div><main><section id="listView"><input id="search" placeholder="🔎 메모 검색" oninput="render()"><div class="toolbar"><button onclick="newMemo()">＋ 새 메모</button><button class="secondary" onclick="backup()">백업</button><button class="secondary" onclick="document.getElementById('restore').click()">복원</button><input class="hidden" type="file" id="restore" accept=".json,application/json" onchange="restoreFile(event)"></div><div id="items"></div></section><section id="editView" class="hidden"><input id="title" placeholder="제목"><div style="height:10px"></div><select id="category"><option>개인</option><option>회사</option><option>아이디어</option><option>기타</option></select><div style="height:10px"></div><textarea id="content" placeholder="메모를 입력하세요..."></textarea><div class="drawpanel"><div class="drawing-heading"><strong>✍️ 손글씨 필기장</strong><button class="secondary" onclick="showList()">← 목록</button></div><div class="toolbar"><label>펜 색상 <input type="color" id="penColor" value="#483447"></label><label>굵기 <input type="range" id="penSize" min="0.3" max="5" step="0.1" value="2.5" oninput="document.getElementById('penSizeValue').textContent=Number(this.value).toFixed(1)"> <output id="penSizeValue">2.5</output></label><button class="secondary" id="penTool" onclick="setEraser(false)">✏️ 펜</button><button class="secondary" id="eraserTool" onclick="setEraser(true)">🧽 지우개</button><label id="eraserOptions" style="display:none;align-items:center;gap:5px">▫️ 지우개 크기 <select id="eraserSize" onchange="saveToolSettings()" style="width:auto;padding:7px"><option value="14">작게</option><option value="28" selected>보통</option><option value="48">크게</option></select></label><button class="secondary" onclick="undoStroke()">↶ 되돌리기</button><button class="secondary" onclick="clearDrawing()">전체 지우기</button></div><div class="toolbar"><label>종이 <select id="paperType" onchange="changePaper()"><option value="plain">무지</option><option value="line">줄노트</option><option value="grid">모눈</option></select></label><label>간격 <select id="paperSpacing" onchange="changePaper()"><option value="10">10px</option><option value="20">20px</option><option value="30" selected>30px</option><option value="40">40px</option><option value="50">50px</option></select></label><label>입력 <select id="inputMode"><option value="both">펜·손가락</option><option value="pen" selected>Apple Pencil만</option></select></label><button class="secondary" id="addPageButton" id="addPageButton" onclick="addPage()">＋ 필기 페이지</button><button class="secondary" onclick="prevPage()">◀ 이전</button><strong id="pageCount" aria-live="polite">1 / 1</strong><button class="secondary" onclick="nextPage()">다음 ▶</button><button class="secondary" onclick="removePage()">페이지 삭제</button></div><div id="paperSurface"><span id="paperIndicator" aria-live="polite">무지</span><canvas id="drawing" aria-label="손글씨 필기 영역"></canvas></div><div class="sub">Apple Pencil 전용 모드에서는 손가락 입력을 무시합니다 · 저장 버튼을 눌러 보관</div></div><div class="extras"><strong>📷 사진 첨부</strong><p class="hint">사진은 기기 내부 메모에 저장돼요. 큰 사진은 저장 공간이 부족할 수 있어요.</p><input type="file" accept="image/*" id="photoInput" onchange="attachPhoto(event)"><div id="photoPreview"></div></div><div class="toolbar"><button onclick="saveMemo()">저장</button><button class="secondary" onclick="showList()">목록</button><button class="secondary" onclick="deleteMemo()">삭제</button></div><div id="status"></div></section></main><nav id="bottomNav"><button onclick="diarySwitch('cover')">🏠 홈</button><button onclick="newMemo()">✏️ 새 문서</button><button onclick="showList()">📂 불러오기</button><button onclick="saveMemo()">💾 저장</button><button onclick="backup()">📦 백업</button></nav><script>const KEY='sg_smart_memo_v1';let memos=[],editing=null;try{let v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))memos=v}catch(e){alert('저장 데이터를 읽지 못했습니다. 기존 데이터는 보존됩니다.')}function persist(){localStorage.setItem(KEY,JSON.stringify(memos))}function showList(){document.body.classList.remove("writing-mode");document.body.classList.remove("writing-mode");document.getElementById('editView').classList.add('hidden');document.getElementById('listView').classList.remove('hidden');window.scrollTo(0,0);render()}function newMemo(){resetExtras();editing=null;document.getElementById('title').value='';document.getElementById('content').value='';document.getElementById('category').value='개인';document.getElementById('status').textContent='';showEdit();loadDrawing(null);changePaper();requestAnimationFrame(()=>{resizeCanvas();window.scrollTo(0,0)})}function showEdit(){document.body.classList.add('writing-mode');document.getElementById('listView').classList.add('hidden');document.getElementById('editView').classList.remove('hidden');window.scrollTo(0,0)}function openMemo(id){let m=memos.find(x=>x.id===id);if(!m)return;editing=id;document.getElementById('title').value=m.title;document.getElementById('content').value=m.content;document.getElementById('category').value=m.category;document.getElementById('status').textContent='';showEdit();loadExtras(m);loadDrawing(pages[0]||null);changePaper()}function saveMemo(){syncPage();let title=document.getElementById('title').value.trim(),content=document.getElementById('content').value,category=document.getElementById('category').value;if(!title&&!content.trim()&&!pages.some(Boolean)&&!hasDrawing&&!photos.length){alert('제목 또는 내용을 입력해줘.');return}let snapshot=JSON.stringify(memos);let now=new Date().toISOString();if(editing){let m=memos.find(x=>x.id===editing);if(m)Object.assign(m,{title:title||'제목 없음',content,category,updated:now,pages:exportPages(),drawing:(pages[0]||null),photos:photos.slice(),paper:document.getElementById("paperType").value,paperSpacing:Number(document.getElementById("paperSpacing").value)})}else{editing=String(Date.now())+'_'+Math.random().toString(36).slice(2);memos.unshift({id:editing,title:title||'제목 없음',content,category,updated:now,pages:exportPages(),drawing:(pages[0]||null),photos:photos.slice(),paper:document.getElementById("paperType").value,paperSpacing:Number(document.getElementById("paperSpacing").value)})}try{persist();alert('메모 저장 완료!');showList()}catch(e){memos=JSON.parse(snapshot);alert('저장 실패: 저장 공간 부족일 수 있어요. 기존 메모는 유지됩니다. 백업 후 다시 시도해줘.')}}function deleteMemo(){if(!editing)return;if(!confirm('이 메모를 삭제할까요?'))return;memos=memos.filter(x=>x.id!==editing);try{persist();showList()}catch(e){alert('삭제 저장 실패')}}function render(){let q=document.getElementById('search').value.toLowerCase(),items=document.getElementById('items');items.replaceChildren();let filtered=memos.filter(m=>(m.title+' '+m.content+' '+m.category).toLowerCase().includes(q)).sort((a,b)=>b.updated.localeCompare(a.updated));if(!filtered.length){items.textContent=q?'검색 결과가 없어요.':'저장된 메모가 없어요. 새 메모를 작성해 봐요!';return}filtered.forEach(m=>{let el=document.createElement('article');el.className='memo';let t=document.createElement('strong');t.textContent=m.title;let meta=document.createElement('small');meta.textContent=m.category+' · '+new Date(m.updated).toLocaleString('ko-KR');let p=document.createElement('p');p.textContent=m.content.slice(0,100)+(m.drawing?' · ✍️ 필기 포함':'');el.append(t,meta,p);el.onclick=()=>openMemo(m.id);items.append(el)})}function backup(){try{let data=JSON.stringify({app:'sg-smart-memo',version:1,exportedAt:new Date().toISOString(),memos},null,2),blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='smart-memo-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){alert('백업 실패')}}async function restoreFile(ev){let file=ev.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(data.app!=='sg-smart-memo'||!Array.isArray(data.memos)||!data.memos.every(m=>typeof m.id==='string'&&typeof m.title==='string'&&typeof m.content==='string'&&typeof m.category==='string'&&typeof m.updated==='string'))throw Error('올바른 스마트 메모 백업 파일이 아닙니다.');if(!confirm('현재 메모 '+memos.length+'개를 백업 파일의 '+data.memos.length+'개로 교체할까요? 기존 데이터는 덮어씌워집니다.'))return;let old=memos;memos=data.memos;try{persist();alert('복원 완료!');showList()}catch(e){memos=old;throw e}}catch(e){alert('복원 실패: '+e.message)}finally{ev.target.value=''}}
 let photos=[],pages=[null],pageIndex=0;
 function resetExtras(){photos=[];pages=[null];pageIndex=0;restoreToolSettings();changePaper();drawPhotos();updatePageCount()}
@@ -161,7 +146,7 @@ function setEraser(value){
  rubber.textContent=value?'✓ 🧽 지우개 선택':'🧽 지우개';
  document.getElementById('status').textContent=value?'네모 지우개 선택':'펜 선택';document.getElementById('eraserOptions').style.display=value?'inline-flex':'none';saveToolSettings();
 }
-function drawStroke(st){if(!st.points.length)return;ctx.save();if(st.erase&&st.rectSize){ctx.globalCompositeOperation="destination-out";const half=st.rectSize/2;for(let i=0;i<st.points.length;i++){let a=st.points[i],b=st.points[Math.max(0,i-1)];const ax=a[0]*canvas.width,ay=a[1]*canvas.height,bx=b[0]*canvas.width,by=b[1]*canvas.height;const steps=Math.max(1,Math.ceil(Math.hypot(ax-bx,ay-by)/Math.max(2,st.rectSize/4)));for(let k=0;k<=steps;k++){const x=bx+(ax-bx)*k/steps,y=by+(ay-by)*k/steps;ctx.fillRect(x-half,y-half,st.rectSize,st.rectSize)}}ctx.restore();return;}ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='source-over';ctx.strokeStyle=st.color;ctx.lineWidth=st.size;ctx.beginPath();st.points.forEach((pt,i)=>i?ctx.lineTo(pt[0]*canvas.width,pt[1]*canvas.height):ctx.moveTo(pt[0]*canvas.width,pt[1]*canvas.height));if(st.points.length===1){let p=st.points[0];ctx.lineTo(p[0]*canvas.width+.01,p[1]*canvas.height+.01)}ctx.stroke();ctx.restore()}
+function drawStroke(st){if(!st.points.length)return;ctx.save();if(st.erase&&st.rectSize){ctx.globalCompositeOperation="destination-out";const half=st.rectSize/2;for(let i=0;i<st.points.length;i++){let a=st.points[i],b=st.points[Math.max(0,i-1)];const ax=a[0]*canvas.width,ay=a[1]*canvas.height,bx=b[0]*canvas.width,by=b[1]*canvas.height;const steps=Math.max(1,Math.ceil(Math.hypot(ax-bx,ay-by)/Math.max(2,st.rectSize/4)));for(let k=0;k<=steps;k++){const x=bx+(ax-bx)*k/steps,y=by+(ay-by)*k/steps;ctx.fillRect(x-half,y-half,st.rectSize,st.rectSize)}}ctx.restore();return;}ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=st.erase?'destination-out':'source-over';ctx.strokeStyle=st.color;ctx.lineWidth=st.size;ctx.beginPath();st.points.forEach((pt,i)=>i?ctx.lineTo(pt[0]*canvas.width,pt[1]*canvas.height):ctx.moveTo(pt[0]*canvas.width,pt[1]*canvas.height));if(st.points.length===1){let p=st.points[0];ctx.lineTo(p[0]*canvas.width+.01,p[1]*canvas.height+.01)}ctx.stroke();ctx.restore()}
 function redraw(){ctx.clearRect(0,0,canvas.width,canvas.height);strokes.forEach(drawStroke);if(currentStroke)drawStroke(currentStroke)}
 function point(ev){let r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height))]}
 // Palm rejection: accept only pen pointers in Pencil-only mode.
@@ -463,385 +448,78 @@ body.sg-writing-top #editView>#status{order:6!important}
   });
   document.querySelector('header .sub').textContent='v1.5.2 · 필기장 상단 배치 · 페이지 바로 이동 · 기기별 로컬 저장';
 })();
-</script><script id="somiMemoFeatures">
-(()=>{
- const $=id=>document.getElementById(id);
+</script><style id="sg-v153-style">
+body.sg-writing-top #editView .drawpanel{padding-bottom:12px!important}
+body.sg-writing-top #paperSurface{margin-bottom:6px;transform-origin:top left}
+body.sg-writing-top #editView{padding-bottom:190px!important}
+body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fffafd;border-top:1px solid #e9c8d9;box-shadow:0 -3px 14px #0002;padding:5px 8px max(8px,env(safe-area-inset-bottom));max-height:46dvh;overflow-y:auto}
+.sg-dock .toolbar{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;margin:3px 0;align-items:center;scrollbar-width:thin}
+.sg-dock .toolbar button{flex:0 0 auto;padding:8px;font-size:12px;white-space:nowrap}
+.sg-dock .toolbar label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;flex:0 0 auto}
+.sg-dock .toolbar input[type=range]{width:90px}
+.sg-dock .toolbar select{width:auto;max-width:120px;padding:5px}
+.sg-dock .sg-dock-nav{display:flex;gap:5px;justify-content:space-between}
+.sg-dock .sg-dock-nav button{flex:1;font-size:12px;padding:7px 3px;background:#f2dce8}
+.sg-dock .sg-dock-nav button:first-child{background:#e8a8c5}
+.sg-zoom{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px}
+.sg-zoom button{padding:6px 9px!important}
+.sg-lasso-menu{display:flex;gap:5px;flex-wrap:wrap;padding:5px;background:#eaf1ff;border-radius:9px}
+.sg-lasso-menu button{padding:7px!important}
+#sgHighlighter.selected-tool,#sgLasso.selected-tool{background:#9c5194!important;color:#fff!important}
+@media(max-width:600px){body.sg-writing-top #editView{padding-bottom:200px!important}}
+</style>
+<script id="sg-v153-script">
+(function(){
+ 'use strict';
  const panel=document.querySelector('#editView .drawpanel');
- if(!panel)return;
- const bar=document.createElement('div');bar.id='somiFocusBar';
- bar.innerHTML='<button type="button" id="somiExitFocus">↩ 일반 화면</button><span id="somiZoomLabel">확대 100%</span><button type="button" id="somiResetZoom">100%</button><button type="button" id="somiFocusSave">💾 저장</button>';
- panel.prepend(bar);
- const surface=$('paperSurface');const frame=document.createElement('div');frame.id='somiZoomFrame';surface.parentNode.insertBefore(frame,surface);frame.appendChild(surface);
- let scale=1, startDist=0,startScale=1,pinch=false;
- function applyZoom(){
-  const pct=Math.round(scale*100);$('somiZoomLabel').textContent='확대 '+pct+'%';
-  surface.style.width=(scale*100)+'%';
-  // The drawing engine uses normalized coordinates and redraws on bitmap resize.
-  $('drawing').style.width='100%';
-  requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas()});
- }
- function distance(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
- frame.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=true;startDist=distance(e.touches);startScale=scale;e.preventDefault()}},{passive:false,capture:true});
- frame.addEventListener('touchmove',e=>{if(pinch&&e.touches.length>=2){scale=Math.min(3,Math.max(0.7,startScale*distance(e.touches)/Math.max(1,startDist)));applyZoom();e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
- frame.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=false},{passive:true});
- frame.addEventListener('touchcancel',()=>{pinch=false},{passive:true});
- $('somiResetZoom').onclick=()=>{scale=1;applyZoom();frame.scrollTo(0,0)};
- function focus(on){document.body.classList.toggle('somi-focus',on);requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas();window.scrollTo(0,0)})}
- $('somiExitFocus').onclick=()=>focus(false);
- $('somiFocusSave').onclick=()=>{if(typeof saveMemo==='function')saveMemo()};
- const oldNew=newMemo;
- newMemo=function(){oldNew.apply(this,arguments);focus(true)};
- const oldDiaryNew=typeof diaryNew==='function'?diaryNew:null;
- if(oldDiaryNew)diaryNew=function(){const result=oldDiaryNew.apply(this,arguments);focus(true);return result};
- const oldShowList=showList;
- showList=function(){focus(false);return oldShowList.apply(this,arguments)};
- const oldDiarySwitch=diarySwitch;
- diarySwitch=function(tab){focus(false);return oldDiarySwitch.apply(this,arguments)};
- const oldOpen=openMemo;
- openMemo=function(){focus(false);return oldOpen.apply(this,arguments)};
- // Restore the user's tool preferences after document initialization, which otherwise resets paper choices.
- function restorePreferences(){try{const p=JSON.parse(localStorage.getItem('sg_smart_memo_tool_settings_v1')||'null');if(!p)return;
- const set=(id,v)=>{const el=$(id);if(el&&v!=null&&(!el.options||Array.from(el.options).some(o=>o.value===String(v))))el.value=String(v)};
- set('penColor',p.color);set('penSize',p.size);set('paperType',p.paper);set('paperSpacing',p.spacing);set('inputMode',p.mode);set('eraserSize',p.eraserSize);
- $('penSizeValue').textContent=Number($('penSize').value).toFixed(1);if(typeof changePaper==='function')changePaper();
- }catch(e){}}
- const oldNew2=newMemo;
- newMemo=function(){oldNew2.apply(this,arguments);restorePreferences()};
- // Settings are saved by the existing listeners, without changing the memo database.
- restorePreferences();
- const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.3 · 핑거 줌 · 넓은 필기 · 설정 기억 · 기기별 로컬 저장';
+ const canvas=document.getElementById('drawing');
+ const surface=document.getElementById('paperSurface');
+ const toolbars=Array.from(panel.querySelectorAll(':scope > .toolbar'));
+ if(toolbars.length<2)return;
+ let activeTool='pen',zoom=1,selection=[],clipboard=[],lassoStart=null,lmouse=null;
+ const dock=document.createElement('div');dock.className='sg-dock';
+ const nav=document.createElement('div');nav.className='sg-dock-nav';
+ const makeBtn=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;return b};
+ const high=makeBtn('🖍️ 형광펜',()=>choose('highlight'));high.id='sgHighlighter';
+ const lasso=makeBtn('〰️ 올가미',()=>choose('lasso'));lasso.id='sgLasso';
+ const zoomBox=document.createElement('span');zoomBox.className='sg-zoom';
+ const zoomText=document.createElement('span');zoomText.textContent='100%';
+ function setZoom(z){zoom=Math.max(.7,Math.min(2.5,z));surface.style.zoom=String(zoom);zoomText.textContent=Math.round(zoom*100)+'%';requestAnimationFrame(()=>{resizeCanvas();changePaper();redraw()})}
+ zoomBox.append(makeBtn('－',()=>setZoom(zoom-.2)),zoomText,makeBtn('＋',()=>setZoom(zoom+.2)),makeBtn('원래 크기',()=>setZoom(1)));
+ const menu=document.createElement('div');menu.className='sg-lasso-menu';menu.hidden=true;
+ const pen=document.getElementById('penTool'),eraserBtn=document.getElementById('eraserTool');
+ function choose(mode){activeTool=mode;selection=[];menu.hidden=true;if(mode==='pen'||mode==='eraser')setEraser(mode==='eraser');else{eraser=false;pen.classList.remove('selected-tool');eraserBtn.classList.remove('selected-tool')};high.classList.toggle('selected-tool',mode==='highlight');lasso.classList.toggle('selected-tool',mode==='lasso');}
+ pen.addEventListener('click',()=>choose('pen'));eraserBtn.addEventListener('click',()=>choose('eraser'));
+ pen.after(high,lasso);
+ toolbars[0].append(zoomBox);
+ menu.append(makeBtn('복사',()=>{clipboard=selection.map(i=>JSON.parse(JSON.stringify(strokes[i])));menu.hidden=true}),makeBtn('잘라내기',()=>{clipboard=selection.map(i=>JSON.parse(JSON.stringify(strokes[i])));removeSelected()}),makeBtn('이동',()=>{alert('선택한 필기를 손가락이나 펜으로 끌어서 이동해 주세요.')}),makeBtn('붙여넣기',paste),makeBtn('삭제',removeSelected),makeBtn('취소',()=>{selection=[];menu.hidden=true;redraw()}));
+ dock.append(toolbars[0],toolbars[1],menu,nav);
+ nav.append(makeBtn('🏠 홈',()=>diarySwitch('cover')),makeBtn('📖 목차',()=>diarySwitch('calendar')),makeBtn('📂 불러오기',()=>diaryOpen()),makeBtn('💾 저장',()=>diarySave(true)),makeBtn('📄 전체 PDF',exportPDF));
+ document.body.append(dock);
+ function updateDock(){const visible=document.body.classList.contains('sg-writing-top')&&!document.getElementById('editView').classList.contains('hidden');dock.style.display=visible?'block':'none';if(visible){document.getElementById('editView').style.paddingBottom=(dock.offsetHeight+22)+'px'} }
+ const observer=new MutationObserver(updateDock);observer.observe(document.body,{attributes:true,attributeFilter:['class']});observer.observe(document.getElementById('editView'),{attributes:true,attributeFilter:['class']});
+ const oldSetEraser=setEraser;setEraser=function(v){oldSetEraser(v);if(activeTool!=='highlight'&&activeTool!=='lasso')activeTool=v?'eraser':'pen'};
+ // Highlighter strokes are stored as ordinary serializable strokes with a translucent color.
+ canvas.addEventListener('pointerdown',ev=>{if(activeTool==='highlight'){setTimeout(()=>{if(currentStroke&&activePointerId===ev.pointerId){const c=document.getElementById('penColor').value;const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);currentStroke.color=`rgba(${r},${g},${b},0.32)`;currentStroke.size=Math.max(9,Number(document.getElementById('penSize').value)*7);queueDraw()}},0)}},true);
+ // Lasso gesture interception prevents accidental drawing while selecting.
+ function boxOf(st){let xs=st.points.map(p=>p[0]),ys=st.points.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+ canvas.addEventListener('pointerdown',ev=>{if(activeTool!=='lasso')return;ev.preventDefault();ev.stopImmediatePropagation();lassoStart=point(ev);lmouse=point(ev);try{canvas.setPointerCapture(ev.pointerId)}catch(e){}},true);
+ canvas.addEventListener('pointermove',ev=>{if(activeTool!=='lasso'||!lassoStart)return;ev.preventDefault();ev.stopImmediatePropagation();lmouse=point(ev)},true);
+ canvas.addEventListener('pointerup',ev=>{if(activeTool!=='lasso'||!lassoStart)return;ev.preventDefault();ev.stopImmediatePropagation();let end=point(ev),x0=Math.min(lassoStart[0],end[0]),x1=Math.max(lassoStart[0],end[0]),y0=Math.min(lassoStart[1],end[1]),y1=Math.max(lassoStart[1],end[1]);selection=strokes.map((s,i)=>({i,b:boxOf(s)})).filter(x=>x.b[0]>=x0&&x.b[2]<=x1&&x.b[1]>=y0&&x.b[3]<=y1).map(x=>x.i);lassoStart=null;menu.hidden=selection.length===0;document.getElementById('status').textContent=selection.length+'개 필기 획 선택됨';},true);
+ function removeSelected(){const ids=new Set(selection);strokes=strokes.filter((_,i)=>!ids.has(i));selection=[];menu.hidden=true;hasDrawing=strokes.length>0;redraw()}
+ function paste(){if(!clipboard.length)return;const clone=clipboard.map(s=>{let n=JSON.parse(JSON.stringify(s));n.points=n.points.map(p=>[Math.min(1,p[0]+.035),Math.min(1,p[1]+.035)]);return n});strokes.push(...clone);hasDrawing=true;selection=[];menu.hidden=true;redraw()}
+ canvas.addEventListener('contextmenu',ev=>{if(activeTool!=='lasso'||!clipboard.length)return;ev.preventDefault();if(confirm('복사한 필기를 이 페이지에 붙여넣을까요?'))paste()},true);
+ // Default writing preferences, without altering any existing saved document strokes.
+ const color=document.getElementById('penColor'),size=document.getElementById('penSize');
+ color.value='#1769d2';size.value='1.5';document.getElementById('penSizeValue').textContent='1.5';saveToolSettings();
+ // Two-finger pinch: scale both paper ruling and the ink canvas together.
+ let initialDistance=0,initialZoom=1;
+ surface.addEventListener('touchstart',e=>{if(e.touches.length===2){initialDistance=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);initialZoom=zoom}},{passive:true});
+ surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&initialDistance){const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(initialZoom*dist/initialDistance)}},{passive:true});
+ surface.addEventListener('touchend',e=>{if(e.touches.length<2)initialDistance=0},{passive:true});
+ // Print all handwritten pages as A4; iOS print sheet can save the result to Files as PDF.
+ function exportPDF(){try{syncPage();const data=diaryTab==='daily'?pages:(Array.isArray(pages)?pages:[]);const images=[];for(const raw of data){const tmp=document.createElement('canvas');tmp.width=1240;tmp.height=1754;const c=tmp.getContext('2d');c.fillStyle='white';c.fillRect(0,0,tmp.width,tmp.height);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)){for(const st of arr){if(!st.points?.length)continue;c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation=st.erase?'destination-out':'source-over';c.strokeStyle=st.color||'#1769d2';c.lineWidth=(st.size||1.5)*1.5;c.beginPath();st.points.forEach((p,i)=>i?c.lineTo(p[0]*tmp.width,p[1]*tmp.height):c.moveTo(p[0]*tmp.width,p[1]*tmp.height));c.stroke();c.restore()}}}images.push(tmp.toDataURL('image/png'))}if(!images.length){alert('출력할 페이지가 없습니다.');return}const w=window.open('','_blank');if(!w){alert('팝업이 차단됐어요. Safari에서 팝업을 허용한 후 다시 시도해 주세요.');return}w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;break-after:page;object-fit:contain}</style></head><body>'+images.map(src=>'<img src="'+src+'">').join('')+'</body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
+ updateDock();choose('pen');
+ document.querySelector('header .sub').textContent='v1.5.3 · 하단 고정 필기도구 · 형광펜 · 올가미 · 확대/축소 · 전체 PDF';
 })();
-</script><style id="somi-v154-css">
-#somiEditBar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#fff7fb;border:1px solid #efd4e1;border-radius:10px;padding:5px;margin:5px 0;position:sticky;top:0;z-index:75}
-#somiEditBar button{font-size:12px;padding:8px 9px}
-#somiEditBar select{width:auto;max-width:130px;padding:7px;font-size:12px}
-#somiEditBar .on{background:#a5487b;color:white}
-#somiSelectionHint{font-size:12px;color:#765368}
-body.somi-focus #somiEditBar{display:flex!important;position:sticky;top:43px;z-index:80}
-body.somi-focus #somiFocusBar{position:sticky;top:0;z-index:81}
-body.somi-focus .drawpanel>.toolbar{display:none!important}
-body.somi-focus #drawing{height:calc(100dvh - 155px)!important;min-height:220px!important}
-body.somi-focus #somiZoomFrame{max-height:calc(100dvh - 155px);overflow:auto}
-@media(max-width:600px){#somiEditBar button{font-size:11px;padding:7px}body.somi-focus #drawing{height:calc(100dvh - 195px)!important}}
-</style>
-<script id="somi-v154-js">
-(()=>{
-const panel=document.querySelector('#editView .drawpanel');if(!panel)return;
-const focusBar=document.getElementById('somiFocusBar');
-const bar=document.createElement('div');bar.id='somiEditBar';
-bar.innerHTML='<button type="button" id="smPen">✏️ 펜</button><button type="button" id="smLasso">⭕ 올가미</button><button type="button" id="smCopy">복사</button><button type="button" id="smPaste">붙여넣기</button><button type="button" id="smMove">↗ 이동</button><button type="button" id="smDelete">선택 삭제</button><button type="button" id="smUndo">↶</button><button type="button" id="smAdd">＋ 페이지</button><select id="smPages" aria-label="페이지 선택"></select><button type="button" id="smRemove">페이지 삭제</button><span id="somiSelectionHint"></span>';
-if(focusBar)focusBar.after(bar);else panel.prepend(bar);
-const $=id=>document.getElementById(id);
-let tool='pen', polygon=[], selected=[], moving=false, moved=false, moveStart=null, beforeMove=[], clipboard=null;
-const drawing=$('drawing'), frame=$('somiZoomFrame');
-function tell(s){$('somiSelectionHint').textContent=s}
-function selectTool(t){hideSelectionMenu();tool=t;polygon=[];moving=false;drawing.style.cursor=t==='lasso'?'crosshair':'auto';$('smLasso').classList.toggle('on',t==='lasso');$('smPen').classList.toggle('on',t==='pen');overlay();tell(t==='lasso'?'펜슬로 필기를 둘러싸서 선택':'')}
-function polyContains(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1]+1e-12)+a[0]))inside=!inside}return inside}
-function strokeSelected(st,poly){if(!st.points||!st.points.length)return false;return st.points.some(p=>polyContains(p,poly))}
-function overlay(){if(!drawing.width||!drawing.height)return;ctx.save();ctx.lineWidth=1.5;ctx.setLineDash([7,5]);ctx.strokeStyle='#b44e83';if(polygon.length){ctx.beginPath();polygon.forEach((p,i)=>i?ctx.lineTo(p[0]*drawing.width,p[1]*drawing.height):ctx.moveTo(p[0]*drawing.width,p[1]*drawing.height));ctx.stroke()}selected.forEach(i=>{const st=strokes[i];if(!st||!st.points?.length)return;const xs=st.points.map(p=>p[0]*drawing.width),ys=st.points.map(p=>p[1]*drawing.height);ctx.strokeRect(Math.min(...xs)-5,Math.min(...ys)-5,Math.max(8,Math.max(...xs)-Math.min(...xs)+10),Math.max(8,Math.max(...ys)-Math.min(...ys)+10))});ctx.restore()}
-// Preserve original ink renderer; selection guides are drawn separately.
-const originalRedraw=redraw;
-redraw=function(){originalRedraw();if(tool==='lasso')overlay()};
-function isInput(ev){return acceptsPointer(ev)&&!(ev.pointerType==='mouse'&&ev.button!==0)}
-let pointer=null;
-drawing.addEventListener('pointerdown',e=>{if(tool!=='lasso'||!isInput(e))return;e.preventDefault();e.stopImmediatePropagation();if(pointer!==null)return;pointer=e.pointerId;try{drawing.setPointerCapture(pointer)}catch(_){};const p=point(e);moving=selected.some(i=>{const st=strokes[i];return st?.points?.some(pt=>Math.hypot((pt[0]-p[0])*drawing.width,(pt[1]-p[1])*drawing.height)<18)});moveStart=p;moved=false;if(moving){beforeMove=selected.map(i=>({i,points:strokes[i].points.map(q=>q.slice())}))}else{selected=[];polygon=[p]}redraw()},{capture:true,passive:false});
-drawing.addEventListener('pointermove',e=>{if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();const p=point(e);if(moving){const dx=p[0]-moveStart[0],dy=p[1]-moveStart[1];beforeMove.forEach(({i,points})=>{if(strokes[i])strokes[i].points=points.map(q=>[Math.max(0,Math.min(1,q[0]+dx)),Math.max(0,Math.min(1,q[1]+dy))])});moved=true}else polygon.push(p);redraw()},{capture:true,passive:false});
-function endLasso(e){if(tool!=='lasso'||pointer!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pointer=null;if(!moving&&polygon.length>2){selected=strokes.map((st,i)=>strokeSelected(st,polygon)?i:-1).filter(i=>i>=0);tell(selected.length+'개 획 선택됨')}else if(moving&&moved){hasDrawing=strokes.length>0;tell('선택한 필기 이동 완료')}polygon=[];moving=false;redraw();showSelectionMenu()}
-drawing.addEventListener('pointerup',endLasso,{capture:true,passive:false});drawing.addEventListener('pointercancel',endLasso,{capture:true,passive:false});
-function clearSelection(){selected=[];polygon=[];redraw();hideSelectionMenu()}
-const selectionMenu=document.createElement('div');selectionMenu.id='smSelectionMenu';selectionMenu.setAttribute('role','toolbar');selectionMenu.setAttribute('aria-label','선택한 필기 편집');selectionMenu.innerHTML='<button type="button" data-action="copy">📋 복사</button><button type="button" data-action="move">↗ 이동</button><button type="button" data-action="cut">✂️ 자르기</button><button type="button" data-action="paste">📌 붙여넣기</button><button type="button" data-action="delete">🗑️ 삭제</button>';
-document.body.append(selectionMenu);
-let selectionUndo=null;
-function hideSelectionMenu(){selectionMenu.style.display='none'}
-function showSelectionMenu(){
- if(!selected.length||tool!=='lasso'){hideSelectionMenu();return}
- const pts=selected.flatMap(i=>strokes[i]?.points||[]);if(!pts.length){hideSelectionMenu();return}
- const rect=drawing.getBoundingClientRect();const minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1]));
- selectionMenu.style.display='flex';const w=selectionMenu.offsetWidth||310;
- selectionMenu.style.left=Math.max(6,Math.min(innerWidth-w-6,rect.left+(minX+maxX)*rect.width/2-w/2))+'px';
- selectionMenu.style.top=Math.max(6,Math.min(innerHeight-55,rect.top+minY*rect.height-55))+'px';
-}
-selectionMenu.addEventListener('click',e=>{
- const action=e.target.closest('button')?.dataset.action;if(!action)return;
- if(action==='copy')$('smCopy').click();
- if(action==='paste')$('smPaste').click();
- if(action==='move')$('smMove').click();
- if(action==='cut'||action==='delete'){
-  if(!selected.length)return;
-  selectionUndo=JSON.stringify(strokes);
-  if(action==='cut')clipboard=selected.map(i=>JSON.parse(JSON.stringify(strokes[i])));
-  const indices=new Set(selected);strokes=strokes.filter((_,i)=>!indices.has(i));hasDrawing=strokes.length>0;
-  clearSelection();tell(action==='cut'?'잘라내기 완료 · 붙여넣기 가능':'선택한 필기 삭제 완료');
- }
- if(action==='paste')showSelectionMenu();
-});
-const previousUndo=$('smUndo').onclick;
-// The selection history restores only this page's in-memory strokes; normal undo remains available.
-$('smUndo').addEventListener('click',e=>{if(!selectionUndo)return;e.stopImmediatePropagation();strokes=JSON.parse(selectionUndo);selectionUndo=null;hasDrawing=strokes.length>0;clearSelection();tell('선택 편집 되돌림')},{capture:true});
-window.addEventListener('resize',hideSelectionMenu);
-$('smPen').onclick=()=>selectTool('pen');$('smLasso').onclick=()=>selectTool('lasso');
-$('smCopy').onclick=()=>{if(!selected.length){tell('먼저 올가미로 선택해줘');return}clipboard=selected.map(i=>JSON.parse(JSON.stringify(strokes[i])));tell(clipboard.length+'개 획 복사됨')};
-$('smPaste').onclick=()=>{if(!clipboard?.length){tell('복사한 필기가 없어');return}syncPage();const pasted=clipboard.map(st=>({...JSON.parse(JSON.stringify(st)),points:st.points.map(p=>[Math.min(1,p[0]+.035),Math.min(1,p[1]+.035)])}));const start=strokes.length;strokes.push(...pasted);selected=pasted.map((_,i)=>start+i);clipboard=JSON.parse(JSON.stringify(pasted));hasDrawing=true;redraw();tell('붙여넣기 완료 · 선택 영역을 끌어 이동 가능')};
-$('smMove').onclick=()=>{if(!selected.length){tell('먼저 올가미로 선택해줘');return}selectTool('lasso');tell('선택된 필기를 펜슬로 끌어서 이동해줘')};
-$('smDelete').onclick=()=>{if(!selected.length){tell('삭제할 필기를 선택해줘');return}if(!confirm('선택한 필기만 삭제할까요?'))return;const set=new Set(selected);strokes=strokes.filter((_,i)=>!set.has(i));hasDrawing=strokes.length>0;clearSelection();tell('선택한 필기 삭제 완료')};
-$('smUndo').onclick=()=>{clearSelection();undoStroke()};
-$('smAdd').onclick=()=>{clearSelection();addPage();refreshPages()};
-$('smRemove').onclick=()=>{clearSelection();removePage();refreshPages()};
-$('smPages').onchange=()=>{if(activePointerId!==null||pointer!==null)return;syncPage();pageIndex=Number($('smPages').value);loadDrawing(pages[pageIndex]);updatePageCount();clearSelection()};
-function refreshPages(){const sel=$('smPages');sel.replaceChildren();pages.forEach((_,i)=>sel.add(new Option((i+1)+' / '+pages.length,String(i))));sel.value=String(pageIndex)}
-const previousCount=updatePageCount;updatePageCount=function(){previousCount();refreshPages()};
-const oldLoad=loadDrawing;loadDrawing=function(){selected=[];polygon=[];const v=oldLoad.apply(this,arguments);refreshPages();return v};
-// Prevent the 10-page cap from blocking normal notes; retain a reasonable safety limit.
-const originalAdd=addPage;addPage=function(){if(diaryTab==='daily')return originalAdd.apply(this,arguments);if(activePointerId!==null)return;syncPage();if(pages.length>=372){alert('최대 372페이지입니다.');return}pages.push(null);pageIndex=pages.length-1;loadDrawing(null);updatePageCount()};
-const previousCount2=updatePageCount;updatePageCount=function(){previousCount2();const b=$('addPageButton');if(b){b.disabled=pages.length>=372;b.title='최대 372페이지'}};
-// Keep pen/paper preferences, but do not silently overwrite saved note data.
-const origResize=resizeCanvas;resizeCanvas=function(){const oldW=drawing.width,oldH=drawing.height;const width=Math.max(200,Math.round(drawing.getBoundingClientRect().width));const height=Math.max(220,Math.round(drawing.getBoundingClientRect().height));if(width!==oldW||height!==oldH){drawing.width=width;drawing.height=height;redraw()}};
-window.addEventListener('orientationchange',()=>requestAnimationFrame(resizeCanvas));
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(resizeCanvas));ro.observe(drawing.parentElement)}
-// Page and memo changes clear transient selection without changing persistent data.
-const oldSwitch=diarySwitch;diarySwitch=function(tab){clearSelection();const r=oldSwitch.apply(this,arguments);requestAnimationFrame(()=>{refreshPages();resizeCanvas()});return r};
-const oldNew=newMemo;newMemo=function(){clearSelection();const r=oldNew.apply(this,arguments);requestAnimationFrame(resizeCanvas);return r};
-const oldOpen=openMemo;openMemo=function(){clearSelection();const r=oldOpen.apply(this,arguments);requestAnimationFrame(resizeCanvas);return r};
-const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.4 · 올가미 편집 · 전체화면 페이지 관리 · 화면 전환 개선 · 로컬 저장';
-selectTool('pen');refreshPages();requestAnimationFrame(resizeCanvas);
-})();
-</script><style id="somi-v155-layout">
-/* Open directly into the writing workspace; controls remain accessible. */
-body.somi-focus #editView{display:flex!important;flex-direction:column!important;gap:0!important}
-body.somi-focus #editView>.drawpanel{order:-10!important;width:100%!important}
-body.somi-focus #somiFocusBar{top:0!important}
-body.somi-focus #somiEditBar{top:42px!important}
-body.somi-focus #somiZoomFrame{width:100%!important;max-height:none!important;overflow:auto!important}
-body.somi-focus #paperSurface{width:100%;min-height:0!important}
-body.somi-focus #drawing{height:calc(100dvh - 160px)!important;min-height:220px!important}
-@media(max-width:650px){body.somi-focus #drawing{height:calc(100dvh - 215px)!important}}
-</style>
-<script id="somi-v155-startup">
-(()=>{
- const version=document.querySelector('header .sub');
- if(version)version.textContent='v1.5.5 · 실행 즉시 전체화면 필기 · 올가미 편집 · 로컬 저장';
- // Initialize a blank editing view without saving or changing any stored memo.
- // The existing newMemo wrapper activates the dedicated focus layout.
- requestAnimationFrame(()=>{
-  try{
-   newMemo();
-   document.body.classList.add('somi-focus');
-   window.scrollTo(0,0);
-   requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas()});
-  }catch(err){console.error('필기 화면 초기화 오류',err)}
- });
-})();
-</script><style id="somi-v156-css">
-/* Finger scroll and Pencil drawing coexist. */
-#drawing,#paperSurface{touch-action:pan-y!important}
-body.somi-focus #somiZoomFrame{overflow:visible!important}
-body.somi-focus #somiEditBar{max-height:30vh;overflow-y:auto;align-content:flex-start}
-#smPdf,#smRecognize{background:#f1dce8}
-#smRecognizedText{width:100%;min-height:90px;margin:6px 0}
-@media print{#somiRecognitionPanel{display:none!important}}
-</style>
-<script id="somi-v156-js">
-(()=>{
-const $=id=>document.getElementById(id);
-const canvas=$('drawing'),surface=$('paperSurface'),bar=$('somiEditBar');
-if(!canvas||!bar)return;
-// The original drawing engine rejects finger input in Pencil-only mode. Let one-finger
-// vertical gestures scroll instead of cancelling them in the original touchmove handler.
-// Two-finger pinch handling on the outer zoom frame remains unchanged.
-surface.addEventListener('touchmove',e=>{
- if(e.touches.length===1&&$('inputMode').value==='pen')e.stopImmediatePropagation();
-},{capture:true,passive:true});
-$('inputMode').value='pen';saveToolSettings();
-// Re-render from normalized vector strokes after layout changes, without overwriting
-// the stored strokes or changing page data during a resize.
-let lastSize='';
-function safeResize(){
- if(document.getElementById('editView').classList.contains('hidden'))return;
- const r=canvas.getBoundingClientRect();if(r.width<50||r.height<50)return;
- const key=Math.round(r.width)+'x'+Math.round(r.height);
- if(key===lastSize)return;lastSize=key;
- requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas();if(typeof redraw==='function')redraw()});
-}
-window.addEventListener('pageshow',()=>{lastSize='';requestAnimationFrame(safeResize)});
-window.addEventListener('focus',()=>{lastSize='';requestAnimationFrame(safeResize)});
-window.addEventListener('resize',()=>{lastSize='';requestAnimationFrame(safeResize)});
-// Export current document's all pages, not only the visible page. Use print-to-PDF,
-// which is supported by Safari's Print / Share / Save to Files workflow.
-const pdf=document.createElement('button');pdf.id='smPdf';pdf.type='button';pdf.textContent='📄 전체 PDF';bar.append(pdf);
-function safeText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderPdfPage(raw,type,gap){
- const c=document.createElement('canvas');c.width=794;c.height=1123;
- const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
- gap=Math.max(10,Number(gap)||30);const sx=c.width/Math.max(1,canvas.width),sy=c.height/Math.max(1,canvas.height);
- const spacing=gap*sx;
- x.strokeStyle='#b6cce4';x.lineWidth=0.7;
- if(type==='line'||type==='grid'){
-  if(type==='grid')for(let i=spacing;i<c.width;i+=spacing){x.beginPath();x.moveTo(i,0);x.lineTo(i,c.height);x.stroke()}
-  for(let i=spacing;i<c.height;i+=spacing){x.beginPath();x.moveTo(0,i);x.lineTo(c.width,i);x.stroke()}
- }
- let strokes=[];try{const v=raw?JSON.parse(raw):[];if(Array.isArray(v))strokes=v}catch(e){}
- for(const st of strokes){if(!Array.isArray(st.points)||!st.points.length)continue;
-  x.save();x.globalCompositeOperation='source-over';
-  x.lineCap='round';x.lineJoin='round';x.strokeStyle=st.erase?'#ffffff':(st.color||'#483447');x.lineWidth=(Number(st.size)||2.5)*sx;
-  if(st.erase&&st.rectSize){x.fillStyle='#ffffff';const half=st.rectSize*sx/2;for(const pt of st.points){x.fillRect(pt[0]*c.width-half,pt[1]*c.height-half,half*2,half*2)}}
-  else{x.beginPath();st.points.forEach((pt,i)=>i?x.lineTo(pt[0]*c.width,pt[1]*c.height):x.moveTo(pt[0]*c.width,pt[1]*c.height));if(st.points.length===1){const p=st.points[0];x.lineTo(p[0]*c.width+.1,p[1]*c.height+.1)}x.stroke()}x.restore();
- }
- return c.toDataURL('image/jpeg',.88);
-}
-pdf.onclick=()=>{
- try{
-  syncPage();const docPages=pages.slice();
-  if(!docPages.length){alert('저장할 페이지가 없습니다.');return}
-  if(docPages.length>100&&!confirm(docPages.length+'페이지 PDF를 만들까요? 페이지 수가 많으면 시간이 걸릴 수 있습니다.'))return;
-  const type=$('paperType').value,gap=$('paperSpacing').value;
-  const title=$('title').value|| (typeof diaryDate!=='undefined'&&diaryTab==='daily'?diaryDate+' 일일 필기':'스마트 메모');
-  const win=window.open('','_blank');if(!win){alert('Safari 팝업 차단을 해제한 후 다시 시도해줘.');return}
-  let html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+safeText(title)+'</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:white}.page{width:210mm;height:297mm;page-break-after:always;break-after:page;overflow:hidden}.page:last-child{page-break-after:auto;break-after:auto}.page img{display:block;width:210mm;height:297mm;object-fit:fill}@media screen{body{background:#eee}.page{margin:10px auto;box-shadow:0 0 8px #aaa}}</style></head><body>';
-  for(let i=0;i<docPages.length;i++)html+='<section class="page"><img alt="필기 '+(i+1)+'페이지" src="'+renderPdfPage(docPages[i],type,gap)+'"></section>';
-  html+='</body></html>';
-  win.document.open();win.document.write(html);win.document.close();
-  alert('A4 문서를 새 탭에 열었어. Safari 공유 → 프린트 → PDF 공유 → 파일에 저장을 선택해줘.');
- }catch(e){alert('PDF 준비 실패: '+e.message)}
-};
-// Browser handwriting OCR is not universally available, particularly offline on iPadOS.
-// Provide a safe manual transcription/editing panel instead of pretending recognition works.
-const recog=document.createElement('button');recog.id='smRecognize';recog.type='button';recog.textContent='🔤 글씨 변환';bar.append(recog);
-const panel=document.createElement('section');panel.id='somiRecognitionPanel';panel.hidden=true;
-panel.style.cssText='background:#fff;border:1px solid #ebc9d8;padding:10px;border-radius:12px;margin:8px 0';
-panel.innerHTML='<strong>손글씨 → 일반 텍스트</strong><p style="font-size:12px">현재 오프라인 Safari에서는 자동 손글씨 인식을 보장할 수 없어. 아래에서 내용을 직접 입력하거나 교정해 텍스트 메모에 추가할 수 있어. 원본 필기는 유지돼.</p><textarea id="smRecognizedText" placeholder="변환할 내용을 입력하세요"></textarea><button type="button" id="smInsertText">텍스트 메모에 추가</button> <button type="button" id="smCloseText">닫기</button>';
-bar.after(panel);
-recog.onclick=()=>{panel.hidden=!panel.hidden};
-$('smCloseText').onclick=()=>panel.hidden=true;
-$('smInsertText').onclick=()=>{const t=$('smRecognizedText').value.trim();if(!t){alert('추가할 텍스트를 입력해줘.');return}const dest=$('content');dest.value+=(dest.value?'\n':'')+t;dest.dispatchEvent(new Event('input',{bubbles:true}));alert('텍스트 입력창에 추가했어. 저장 버튼을 눌러 보관해줘.')};
-const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.6 · A4 PDF 내보내기 · 손가락 스크롤 · 필기 화면 복원 개선';
-})();
-</script><style id="somi-v157-css">
-/* Fixed tool strip in the viewport, with writing canvas below it. */
-body.somi-focus #somiFocusBar{position:sticky!important;top:0!important;z-index:102!important}
-body.somi-focus #somiEditBar{position:sticky!important;top:43px!important;z-index:101!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;white-space:nowrap;min-height:43px;scrollbar-width:thin}
-body.somi-focus #somiEditBar button,body.somi-focus #somiEditBar select{flex:0 0 auto}
-body.somi-focus .drawpanel{overflow:visible!important}
-body.somi-focus #somiZoomFrame{overflow:visible!important}
-body.somi-focus #drawing{height:calc(100dvh - 125px)!important;min-height:420px!important}
-#smSelectionMenu{display:none;position:fixed;z-index:999;max-width:calc(100vw - 12px);gap:3px;padding:5px;border-radius:12px;border:1px solid #d89dbb;background:#fff9fc;box-shadow:0 4px 18px #0003;overflow-x:auto;white-space:nowrap}
-#smSelectionMenu button{flex:0 0 auto;font-size:12px;padding:8px 9px}
-</style>
-<script id="somi-v157-js">
-(()=>{
-const $=id=>document.getElementById(id), old=$('smPdf');if(!old)return;
-// Generate a real offline A4 PDF directly; avoid window.open/document.write blank screens on iPad.
-function bytes(s){return new TextEncoder().encode(s)}
-function buildPdf(images){
- const parts=[],offsets=[0];let length=0;
- const push=x=>{const b=typeof x==='string'?bytes(x):x;parts.push(b);length+=b.length};
- push('%PDF-1.4\n');
- const count=2+images.length*3;
- const obj=(id,fn)=>{offsets[id]=length;push(id+' 0 obj\n');fn();push('\nendobj\n')};
- obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
- obj(2,()=>push('<< /Type /Pages /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ') +'] /Count '+images.length+' >>'));
- images.forEach((img,i)=>{
-  const page=3+i*3,stream=page+1,photo=page+2;
-  obj(page,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im'+i+' '+photo+' 0 R >> >> /Contents '+stream+' 0 R >>'));
-  const cmd=bytes('q\n595.28 0 0 841.89 0 0 cm\n/Im'+i+' Do\nQ\n');
-  obj(stream,()=>{push('<< /Length '+cmd.length+' >>\nstream\n');push(cmd);push('endstream')});
-  obj(photo,()=>{push('<< /Type /XObject /Subtype /Image /Width 794 /Height 1123 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');push(img);push('\nendstream')});
- });
- const xref=length;push('xref\n0 '+(count+1)+'\n0000000000 65535 f \n');
- for(let i=1;i<=count;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
- push('trailer\n<< /Size '+(count+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
- return new Blob(parts,{type:'application/pdf'});
-}
-function imagePage(raw,type,gap){
- const c=document.createElement('canvas');c.width=794;c.height=1123;const x=c.getContext('2d');
- x.fillStyle='white';x.fillRect(0,0,794,1123);
- const drawing=$('drawing');const sx=794/Math.max(1,drawing.width),gapPx=Math.max(10,Number(gap)||30)*sx;
- if(type==='line'||type==='grid'){
-  x.strokeStyle='#c5d5e7';x.lineWidth=.7;
-  if(type==='grid')for(let a=gapPx;a<794;a+=gapPx){x.beginPath();x.moveTo(a,0);x.lineTo(a,1123);x.stroke()}
-  for(let a=gapPx;a<1123;a+=gapPx){x.beginPath();x.moveTo(0,a);x.lineTo(794,a);x.stroke()}
- }
- let ink=[];try{let data=typeof raw==='string'?JSON.parse(raw):raw;if(Array.isArray(data))ink=data}catch(_){}
- for(const st of ink){if(!Array.isArray(st.points)||!st.points.length)continue;
-  x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=st.erase?'white':st.color||'#483447';x.lineWidth=Math.max(.3,Number(st.size)||2.5)*sx;
-  if(st.erase&&st.rectSize){const h=st.rectSize*sx/2;x.fillStyle='white';st.points.forEach(p=>x.fillRect(p[0]*794-h,p[1]*1123-h,2*h,2*h))}
-  else{x.beginPath();st.points.forEach((p,j)=>j?x.lineTo(p[0]*794,p[1]*1123):x.moveTo(p[0]*794,p[1]*1123));if(st.points.length===1)x.lineTo(st.points[0][0]*794+.1,st.points[0][1]*1123+.1);x.stroke()}x.restore();
- }
- return Uint8Array.from(atob(c.toDataURL('image/jpeg',.82).split(',')[1]),c=>c.charCodeAt(0));
-}
-old.onclick=async()=>{
- try{
-  syncPage();const docPages=pages.slice();if(!docPages.length)return alert('저장할 페이지가 없어.');
-  if(docPages.length>40&&!confirm(docPages.length+'페이지를 PDF로 만들까? 시간이 걸릴 수 있어.'))return;
-  const images=docPages.map(p=>imagePage(p,$('paperType').value,$('paperSpacing').value));
-  const blob=buildPdf(images);const name=($('title').value.trim()||'상근이의_스마트메모').replace(/[\\/:*?"<>|]/g,'_')+'.pdf';
-  const file=new File([blob],name,{type:'application/pdf'});
-  if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  alert('PDF 파일을 만들었어. 다운로드 또는 공유 메뉴에서 파일 앱에 저장해줘.');
- }catch(e){alert('전체 PDF 생성 실패: '+e.message)}
-};
-const ver=document.querySelector('header .sub');if(ver)ver.textContent='v1.5.7 · 상단 도구 고정 · 올가미 선택 메뉴 · 전체 PDF 직접 생성';
-})();
-</script>
-<style id="somi-v158-css">
-/* Keep the existing lasso menu and the two writing toolbars. */
-#smHighlight{background:#fff0a7!important;color:#4d3a15!important;border:1px solid #d6b74a!important}
-#smHighlight.on{background:#f3cc45!important;box-shadow:inset 0 0 0 2px #a5790a!important}
-#somiNav158{display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;background:#fff4f8;padding:5px;position:sticky;top:0;z-index:103}
-#somiNav158 button{flex:0 0 auto;font-size:12px;padding:7px 9px;background:#f1dce6}
-body.somi-focus #somiFocusBar{top:40px!important}
-body.somi-focus #somiEditBar{top:82px!important}
-body.somi-focus #drawing{height:calc(100dvh - 210px)!important;min-height:220px!important}
-body.somi-focus #somiNav158{display:flex!important}
-body:not(.somi-focus) #somiNav158{display:none}
-@media(max-width:600px){body.somi-focus #drawing{height:calc(100dvh - 235px)!important;min-height:220px!important}}
-</style>
-<script id="somi-v158-js">
-(()=>{
- const $=id=>document.getElementById(id),bar=$('somiEditBar'),canvas=$('drawing');if(!bar||!canvas)return;
- // A translucent highlighter is represented as an ordinary stroke with an RGBA color.
- // This preserves the original JSON pages, selection and PDF export compatibility.
- let highlighter=false;
- const h=document.createElement('button');h.type='button';h.id='smHighlight';h.textContent='🟨 형광펜';
- const pen=$('smPen');pen.after(h);
- const chooseHighlighter=()=>{highlighter=true;h.classList.add('on');$('smPen').classList.remove('on');$('smLasso').classList.remove('on');$('smPen').click();highlighter=true;h.classList.add('on');$('smPen').classList.remove('on');setEraser(false);$('somiSelectionHint').textContent='형광펜 선택 · 필기 위를 칠해 강조할 수 있어';};
- h.addEventListener('click',chooseHighlighter);
- pen.addEventListener('click',()=>{highlighter=false;h.classList.remove('on')});
- $('smLasso').addEventListener('click',()=>{highlighter=false;h.classList.remove('on')});
- $('eraserTool').addEventListener('click',()=>{highlighter=false;h.classList.remove('on')});
- canvas.addEventListener('pointerdown',e=>{
-  if(!highlighter||e.pointerType!=='pen'||!currentStroke)return;
-  currentStroke.color='rgba(255,215,48,0.32)';currentStroke.size=Math.max(14,Number($('penSize').value)*5);currentStroke.erase=false;currentStroke.rectSize=0;
- });
- // Keep the existing menu available in full-screen/new-document mode.
- const nav=document.createElement('div');nav.id='somiNav158';
- const tabs=[['📖 표지','cover'],['🗓️ 연도','calendar'],['📋 연간','annual'],['📅 월간','monthly'],['🗓 주간','weekly'],['✍️ 일일','daily'],['📝 메모장','memo']];
- tabs.forEach(([label,tab])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{
-  if(!confirm('현재 필기를 저장했나요? 저장하지 않은 새 문서 내용은 사라질 수 있어요. 이동할까요?'))return;
-  document.body.classList.remove('somi-focus');diarySwitch(tab);
- };nav.append(b)});
- const panel=document.querySelector('#editView .drawpanel');panel.prepend(nav);
- // Protect handwriting from destructive restore with a strict preflight check.
- function validStroke(st){return st&&typeof st==='object'&&Array.isArray(st.points)&&st.points.every(p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))) }
- function validPage(raw){if(raw==null||raw==='')return true;try{const v=typeof raw==='string'?JSON.parse(raw):raw;return Array.isArray(v)&&v.every(validStroke)}catch(_){return false}}
- function checkCollection(collection){for(const m of collection||[]){const pp=Array.isArray(m.pages)?m.pages:[m.drawing];if(!pp.every(validPage))return false;}return true}
- function checkDiary(d){if(!d||typeof d!=='object')return false;for(const item of Object.values(d.days||{})){if(item&&Array.isArray(item.pages)&&!item.pages.every(validPage))return false;}return true}
- const fileInput=$('restore');
- const priorRestore=restoreFile;
- restoreFile=async function(ev){
-  const f=ev.target.files?.[0];if(!f)return;
-  try{const data=JSON.parse(await f.text());
-   if((data.app==='sg-smart-diary'&&(!checkDiary(data.diary)||!Array.isArray(data.memos)||!checkCollection(data.memos)))||(data.app==='sg-smart-memo'&&(!Array.isArray(data.memos)||!checkCollection(data.memos)))){
-    fileInput.value='';alert('복원 중단: 손글씨 획 데이터가 손상되었거나 지원하지 않는 형식입니다. 현재 데이터는 변경하지 않았어요.');return;
-   }
-  }catch(_){/* Original handler explains malformed files. */}
-  return priorRestore(ev);
- };
- // Normalize legacy page entries on document load without modifying the saved data.
- const originalLoad=loadDrawing;
- loadDrawing=function(raw){if(Array.isArray(raw))raw=JSON.stringify(raw);return originalLoad.call(this,raw)};
- // Keep current page available in the PDF export and ensure that the export does not mutate pages.
- const version=document.querySelector('header .sub');if(version)version.textContent='v1.5.8 · 형광펜 · 목차 이동 · 복원 데이터 사전 점검 · A4 PDF';
-})();
-</script>
-</body></html>
+</script></body></html>
