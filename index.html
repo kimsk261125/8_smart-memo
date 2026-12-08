@@ -808,4 +808,133 @@ body.writing-mode #paperSurface{min-height:0!important}
  if(help){help.textContent='❔ 저장 안내';help.onclick=()=>alert('이 버튼은 폴더 선택이 아닌 저장 방식 안내입니다.\n\n메모 저장: Safari의 이 앱 전용 로컬 저장소\n일일 기록 확인: 일일 탭에서 날짜 선택\n일반 메모 확인: 불러오기 메뉴\n백업 JSON: 백업 버튼을 누른 뒤 파일 앱에서 저장\nPDF: 전체 PDF → PDF 저장·인쇄 → 공유/파일 앱 저장');}
  const v=document.querySelector('header .sub');if(v)v.textContent='v1.5.7 · A4 필기장/PDF 일치 · 복원 손글씨 비율 안정화';
 })();
+</script><script id="sg-v158-daily-integrity">
+(function(){
+ 'use strict';
+ const previousSwitch=diarySwitch;
+ const previousCapture=diaryCapture;
+ const previousBackup=diaryBackup;
+ const previousRestore=restoreFile;
+ const key='sg_smart_diary_v1';
+ let captureError=false;
+ function validInk(raw){
+  if(raw===null||raw===undefined||raw==='')return true;
+  if(typeof raw!=='string')return false;
+  try{const v=JSON.parse(raw);return Array.isArray(v)&&v.every(s=>s&&Array.isArray(s.points));}catch(e){return false;}
+ }
+ function validateDay(d){return !!d&&Array.isArray(d.pages)&&d.pages.every(validInk);}
+ function displayedDate(){const v=document.getElementById('title').value;return /^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;}
+ function verifiedCapture(){
+  if(diaryTab!=='daily')return true;
+  // Never write the previous day's canvas into a newly selected date.
+  if(displayedDate()!==diaryDate)return false;
+  if(activePointerId!==null||currentStroke)return false;
+  const previous=localStorage.getItem(key);
+  try{
+   syncPage();
+   const d=dayRecord();
+   const updated={...d,pages:pages.slice(),content:document.getElementById('content').value,paper:document.getElementById('paperType').value,spacing:Number(document.getElementById('paperSpacing').value)};
+   if(!validateDay(updated))throw Error('필기 데이터 형식이 올바르지 않습니다.');
+   const next={...diary,days:{...diary.days,[diaryDate]:updated}};
+   const serialized=JSON.stringify(next);
+   localStorage.setItem(key,serialized);
+   const readback=JSON.parse(localStorage.getItem(key)||'null');
+   if(!readback||JSON.stringify(readback.days?.[diaryDate])!==JSON.stringify(updated))throw Error('저장 후 확인 실패');
+   diary=next;diaryDirty=false;captureError=false;
+   return true;
+  }catch(e){
+   captureError=true;
+   try{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous)}catch(_){}
+   alert('일일 플랜 저장 실패: '+e.message+'\n화면을 닫거나 복원하지 말고 저장 공간을 확인해 주세요.');
+   return false;
+  }
+ }
+ diaryCapture=function(){return verifiedCapture()};
+ // Earlier versions captured twice when moving from one date to another:
+ // the second capture used the NEW date with the OLD page buffer.
+ diarySwitch=function(tab){
+  if(diaryTab==='daily'){
+   if(!verifiedCapture())return;
+   diaryTab='__safe_transition__';
+  }
+  return previousSwitch(tab);
+ };
+ diaryStep=function(delta){
+  if(!verifiedCapture())return;
+  const d=new Date(diaryDate+'T12:00:00');d.setDate(d.getDate()+delta);
+  diaryDate=d.toLocaleDateString('sv-SE');diarySwitch('daily');
+ };
+ // Also prevent the stale 50ms pointerup timer from overwriting a different date.
+ // verifiedCapture checks the date printed in the editor before any write.
+ const oldDaily=diaryDaily;
+ diaryDaily=function(){
+  oldDaily();
+  const dateInput=Array.from(document.querySelectorAll('#diaryPane input[type="date"]'))[0];
+  if(dateInput)dateInput.onchange=function(){
+   const target=this.value;
+   if(!target||target===diaryDate)return;
+   if(!verifiedCapture()){this.value=diaryDate;return;}
+   diaryDate=target;
+   diarySwitch('daily');
+  };
+ };
+ // Capture when a stroke completes, without assuming a download equals a saved file.
+ canvas.addEventListener('pointerup',()=>{
+  const date=diaryDate;
+  setTimeout(()=>{if(diaryTab==='daily'&&diaryDate===date&&displayedDate()===date)verifiedCapture()},90);
+ });
+ const oldSave=diarySave;
+ diarySave=function(show){
+  if(diaryTab==='daily'){
+   const ok=verifiedCapture();
+   if(show)alert(ok?'일일 필기 저장 및 데이터 확인 완료!':'저장 실패. 현재 화면을 유지해 주세요.');
+   return ok;
+  }
+  return oldSave(show);
+ };
+ function downloadJSON(obj,filename){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+ function stamp(){const d=new Date();const pad=n=>String(n).padStart(2,'0');return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());}
+ diaryBackup=function(){
+  if(diaryTab==='daily'&&!verifiedCapture())return;
+  try{
+   const stored=JSON.parse(localStorage.getItem(key)||'null');
+   if(!stored||!stored.days)throw Error('저장된 일일 기록을 읽지 못했습니다.');
+   for(const [date,d] of Object.entries(stored.days))if(!validateDay(d))throw Error(date+' 필기 데이터가 손상되어 백업을 중단했습니다.');
+   const payload={app:'sg-smart-diary',version:3,diary:stored,memos,exportedAt:new Date().toISOString()};
+   // Parse the generated text once more before offering it as a backup.
+   JSON.parse(JSON.stringify(payload));
+   downloadJSON(payload,'smart-diary-backup-'+stamp()+'.json');
+   alert('최신 일일 기록을 확인하고 백업 파일 내보내기를 요청했어요.\n파일 앱에서 실제 저장 여부를 확인해 주세요.\n기존 파일을 덮어쓰지 않도록 날짜와 시간을 파일명에 넣었습니다.');
+  }catch(e){alert('백업 중단: '+e.message)}
+ };
+ // Keep a local pre-restore recovery copy; never silently discard existing data.
+ restoreFile=async function(ev){
+  const file=ev.target.files?.[0];if(!file)return;
+  try{
+   const data=JSON.parse(await file.text());
+   if(data.app!=='sg-smart-diary'&&data.app!=='sg-smart-memo')throw Error('지원하지 않는 백업 형식');
+   if(!Array.isArray(data.memos))throw Error('메모 목록 형식 오류');
+   if(data.app==='sg-smart-diary'){
+    if(!data.diary||!data.diary.days||typeof data.diary.days!=='object')throw Error('일일 기록 형식 오류');
+    for(const [date,d] of Object.entries(data.diary.days))if(!validateDay(d))throw Error(date+' 손글씨 데이터 형식 오류');
+   }
+   if(!confirm('복원하면 현재 데이터가 교체됩니다.\n복원 전에 현재 데이터를 별도 복구 파일로 내보낼까요?\n확인을 누르면 복구 파일을 먼저 생성합니다.'))return;
+   const currentDiary=JSON.parse(localStorage.getItem(key)||'null');
+   downloadJSON({app:'sg-smart-diary',version:3,diary:currentDiary||diary,memos,exportedAt:new Date().toISOString()},'smart-diary-before-restore-'+stamp()+'.json');
+   if(!confirm('방금 내보낸 복구 파일을 파일 앱에 저장했나요?\n저장한 것을 확인한 경우에만 복원을 진행하세요.'))return;
+   // Let the existing restore implementation perform its own confirmation and rollback.
+   const beforeTab=diaryTab;
+   diaryTab='__safe_transition__';
+   try{await previousRestore(ev)}finally{if(diaryTab==='__safe_transition__')diaryTab=beforeTab;}
+  }catch(e){alert('복원 중단: '+e.message)}
+  finally{ev.target.value=''}
+ };
+ const v=document.querySelector('header .sub');
+ if(v)v.textContent='v1.5.8 · 날짜별 필기 보호 · 저장 검증 · 안전 백업';
+})();
 </script></body></html>
