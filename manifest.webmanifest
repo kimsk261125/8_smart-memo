@@ -1,0 +1,12 @@
+{
+  "name": "상근이의 스마트 메모",
+  "short_name": "스마트 메모",
+  "description": "아이패드 오프라인 필기 및 다이어리",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff4f8",
+  "theme_color": "#f9dce9",
+  "icons": [{"src":"./icon.png","sizes":"180x180","type":"image/png","purpose":"any"}]
+}

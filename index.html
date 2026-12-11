@@ -859,4 +859,62 @@ body:not(.somi-focus) #somiNav158{display:none}
   });
 })();
 </script>
+<style id="somi-v159-style">
+#somiSignatureBox{margin:16px auto 4px;width:100%;max-width:520px;text-align:left;background:#ffffffb8;border:1px solid #e4b4ca;border-radius:14px;padding:12px}
+#somiSignatureBox strong{display:block;margin-bottom:6px}
+#somiSignatureCanvas{width:100%;height:125px;background:#fff;border:1px dashed #d9a0bb;border-radius:9px;touch-action:none;display:block}
+#somiSignatureBox .signature-actions{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
+#somiSignatureBox .signature-actions button{font-size:12px;padding:7px 10px}
+</style>
+<script id="somi-v159-js">
+(()=>{
+ // Preserve all existing memo/diary storage keys and original page/ink data.
+ const SIG_KEY='sg_smart_memo_cover_signature_v159';
+ let sig=[];try{const s=JSON.parse(localStorage.getItem(SIG_KEY)||'[]');if(Array.isArray(s))sig=s}catch(_){}
+ let active=null,paint=null;
+ function draw(){if(!paint)return;const rect=paint.getBoundingClientRect();if(rect.width<1)return;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+  if(paint.width!==w||paint.height!==h){paint.width=w;paint.height=h}
+  const ctx=paint.getContext('2d');ctx.clearRect(0,0,w,h);ctx.strokeStyle='#1769d2';ctx.lineWidth=1.7*dpr;ctx.lineCap='round';ctx.lineJoin='round';
+  for(const path of sig){if(!Array.isArray(path)||!path.length)continue;ctx.beginPath();path.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(path.length===1)ctx.lineTo(path[0][0]*w+.1,path[0][1]*h+.1);ctx.stroke()}
+ }
+ function addSignature(){const cover=document.querySelector('#diaryPane .cover');if(!cover||cover.querySelector('#somiSignatureBox'))return;
+  const wrap=document.createElement('section');wrap.id='somiSignatureBox';
+  const heading=document.createElement('strong');heading.textContent='✍️ 표지 서명';
+  const hint=document.createElement('div');hint.className='hint';hint.textContent='손가락 또는 Apple Pencil로 서명 · 기기 내부에 자동 저장';
+  paint=document.createElement('canvas');paint.id='somiSignatureCanvas';paint.setAttribute('aria-label','표지 손글씨 서명');
+  const actions=document.createElement('div');actions.className='signature-actions';
+  const undo=document.createElement('button');undo.type='button';undo.textContent='↶ 한 획 취소';
+  const clear=document.createElement('button');clear.type='button';clear.textContent='서명 지우기';
+  const save=()=>{try{localStorage.setItem(SIG_KEY,JSON.stringify(sig))}catch(e){alert('서명 저장 공간이 부족해. 백업 후 다시 시도해줘.')}};
+  undo.onclick=()=>{sig.pop();save();draw()};clear.onclick=()=>{if(confirm('표지 서명을 지울까요?')){sig=[];save();draw()}};
+  actions.append(undo,clear);wrap.append(heading,hint,paint,actions);
+  const expand=Array.from(cover.querySelectorAll('button')).find(b=>b.textContent.includes('다이어리 펼치기'));
+  if(expand)expand.before(wrap);else cover.append(wrap);
+  const pt=e=>{const r=paint.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+  paint.addEventListener('pointerdown',e=>{if(active!==null)return;e.preventDefault();active=e.pointerId;sig.push([pt(e)]);try{paint.setPointerCapture(active)}catch(_){}draw()});
+  paint.addEventListener('pointermove',e=>{if(active!==e.pointerId)return;e.preventDefault();sig[sig.length-1].push(pt(e));draw()});
+  const end=e=>{if(active!==e.pointerId)return;active=null;save();draw()};paint.addEventListener('pointerup',end);paint.addEventListener('pointercancel',end);
+  requestAnimationFrame(draw);
+ }
+ const switch0=diarySwitch;diarySwitch=function(tab){const r=switch0.apply(this,arguments);if(tab==='cover')requestAnimationFrame(addSignature);return r};
+ const cover0=diaryCover;diaryCover=function(){const r=cover0.apply(this,arguments);requestAnimationFrame(addSignature);return r};
+ // Signature is included in the diary JSON backup, without altering the original diary format.
+ const back0=diaryBackup;diaryBackup=function(){
+  if(diaryTab==='daily')diaryCapture();
+  try{const payload={app:'sg-smart-diary',version:1,diary,memos,coverSignature:sig,exportedAt:new Date().toISOString()};
+   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='smart-diary-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){alert('백업 실패: '+e.message)}
+ };
+ // Restore the optional signature only after the existing restore handler has accepted the file.
+ const restore0=restoreFile;restoreFile=async function(ev){const f=ev.target.files&&ev.target.files[0];if(!f)return restore0(ev);
+  let incoming=null;try{const data=JSON.parse(await f.text());if(data.app==='sg-smart-diary'&&Array.isArray(data.coverSignature)&&data.coverSignature.every(path=>Array.isArray(path)&&path.every(p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(v=>typeof v==='number'&&Number.isFinite(v)))))incoming=data.coverSignature}catch(_){}
+  const approved=window.confirm;let didConfirm=false;try{window.confirm=function(message){const result=approved.call(window,message);if(result&&message.includes('다이어리와 메모'))didConfirm=true;return result};await restore0(ev)}finally{window.confirm=approved}
+  if(didConfirm&&incoming){sig=incoming;try{localStorage.setItem(SIG_KEY,JSON.stringify(sig))}catch(_){}requestAnimationFrame(draw)}
+ };
+ // Default only on a fresh install: do not overwrite a user's saved pen preferences.
+ try{if(!localStorage.getItem('sg_smart_memo_tool_settings_v1')){document.getElementById('penColor').value='#1769d2';document.getElementById('penSize').value='1.6';document.getElementById('penSizeValue').textContent='1.6';saveToolSettings()}}catch(_){}
+ const v=document.querySelector('header .sub');if(v)v.textContent='v1.5.9 · 오프라인 · 표지 서명 · 백업 연동 · 기존 필기 기능 유지';
+ requestAnimationFrame(addSignature);
+})();
+</script>
 </body></html>

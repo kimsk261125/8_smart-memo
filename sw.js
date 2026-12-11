@@ -1,5 +1,5 @@
 /* Smart Memo offline app shell. User notes stay in device localStorage. */
-const CACHE_NAME = 'sg-smart-memo-offline-v1-20261211';
+const CACHE_NAME = 'sg-smart-memo-offline-v159-20261211';
 const APP_SHELL = ['./', './index.html'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
