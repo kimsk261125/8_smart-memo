@@ -235,7 +235,7 @@ function diaryAnnual(){const c=diaryCard('연간 플랜');const a=diaryText('div
 function monthPicker(c){const bar=diaryText('div','diaryActions');c.append(bar);const y=document.createElement('select');for(let n=2027;n<=2030;n++){const o=document.createElement('option');o.value=n;o.textContent=n+'년';y.append(o)}y.value=diaryYear;y.onchange=()=>{diaryYear=Number(y.value);diarySwitch(diaryTab)};bar.append(y);const m=document.createElement('select');for(let n=1;n<=12;n++){let o=document.createElement('option');o.value=n;o.textContent=n+'월';m.append(o)}m.value=diaryMonth;m.onchange=()=>{diaryMonth=Number(m.value);diarySwitch(diaryTab)};bar.append(m)}
 function diaryMonthly(){const c=diaryCard('월간 플랜');monthPicker(c);c.append(diaryText('h3','',`${diaryYear}년 ${diaryMonth}월`));monthCalendar(diaryYear,diaryMonth,c);c.append(diaryText('h3','','월간 목표 · 중요 일정'));c.append(diaryArea(`monthly:${diaryYear}-${diaryMonth}`,'월간 업무 계획 및 목표'))}
 function diaryWeekly(){const c=diaryCard('주간 플랜');const bar=diaryText('div','diaryActions');c.append(bar);let dt=document.createElement('input');dt.type='date';dt.value=diaryDate;dt.onchange=()=>{diaryDate=dt.value;diarySwitch('weekly')};bar.append(dt);const base=new Date(diaryDate+'T12:00:00');base.setDate(base.getDate()-(base.getDay()+6)%7);let start=base.toLocaleDateString('sv-SE');c.append(diaryText('h3','',start+' 주간 계획'));c.append(diaryArea('weekly:'+start,'이번 주 주요 목표 및 업무'));for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const ds=d.toLocaleDateString('sv-SE');const block=diaryText('div','diaryCard');c.append(block);block.append(diaryBtn(['월','화','수','목','금','토','일'][i]+'요일 '+ds+' → 일일 필기',()=>{diaryDate=ds;diarySwitch('daily')}));block.append(diaryArea('weekly:'+start+':'+i,'일정 및 할 일'))}}
-function diaryDaily(){pane.append(diaryText('h2','','일일 플랜 · 손글씨 필기'));const bar=diaryText('div','diaryActions');pane.append(bar);let dt=document.createElement('input');dt.type='date';dt.value=diaryDate;dt.onchange=()=>{diaryCapture();diaryDate=dt.value;diarySwitch('daily')};bar.append(dt);bar.append(diaryBtn('◀ 전날',()=>diaryStep(-1)),diaryBtn('다음날 ▶',()=>diaryStep(1)));document.querySelector('main').classList.remove('hidden');document.getElementById('editView').classList.remove('hidden');document.body.classList.add('diary-writing','writing-mode');const d=dayRecord();pages=Array.isArray(d.pages)&&d.pages.length?d.pages.slice():[null];pageIndex=0;document.getElementById('title').value=diaryDate+' 업무 기록';document.getElementById('content').value=d.content||'';document.getElementById('category').value='회사';document.getElementById('paperType').value=d.paper||'plain';document.getElementById('paperSpacing').value=String(d.spacing||30);loadDrawing(pages[0]);updatePageCount();changePaper();document.getElementById('status').textContent='일일 필기: 날짜별로 별도 저장됩니다.';document.getElementById('content').oninput=()=>diaryCapture();document.getElementById('title').readOnly=true;const pcount=document.getElementById('pageCount');pcount.title='날짜별 페이지 수';requestAnimationFrame(()=>{resizeCanvas();window.scrollTo(0,0)})}
+function diaryDaily(){const row=diaryText('div','sg-daily-title-row'),pager=diaryText('div','sg-daily-pager');row.append(diaryText('h2','','일일 플랜 · 손글씨 필기'),pager);pane.append(row);const bar=diaryText('div','diaryActions');pane.append(bar);let dt=document.createElement('input');dt.type='date';dt.value=diaryDate;dt.onchange=()=>{diaryCapture();diaryDate=dt.value;diarySwitch('daily')};bar.append(dt);pager.append(diaryBtn('◀ 전날',()=>diaryStep(-1)),diaryBtn('다음날 ▶',()=>diaryStep(1)));document.querySelector('main').classList.remove('hidden');document.getElementById('editView').classList.remove('hidden');document.body.classList.add('diary-writing','writing-mode');const d=dayRecord();pages=Array.isArray(d.pages)&&d.pages.length?d.pages.slice():[null];pageIndex=0;document.getElementById('title').value=diaryDate+' 업무 기록';document.getElementById('content').value=d.content||'';document.getElementById('category').value='회사';document.getElementById('paperType').value=d.paper||'plain';document.getElementById('paperSpacing').value=String(d.spacing||30);loadDrawing(pages[0]);updatePageCount();changePaper();document.getElementById('status').textContent='일일 필기: 날짜별로 별도 저장됩니다.';document.getElementById('content').oninput=()=>diaryCapture();document.getElementById('title').readOnly=true;const pcount=document.getElementById('pageCount');pcount.title='날짜별 페이지 수';requestAnimationFrame(()=>{resizeCanvas();window.scrollTo(0,0)})}
 function diaryStep(delta){diaryCapture();let d=new Date(diaryDate+'T12:00:00');d.setDate(d.getDate()+delta);diaryDate=d.toLocaleDateString('sv-SE');diarySwitch('daily')}
 function diaryMemo(){const c=diaryCard('자유 메모장');c.append(diaryBtn('＋ 새 메모 작성',()=>{document.querySelector('main').classList.remove('hidden');pane.replaceChildren();document.getElementById('title').readOnly=false;document.getElementById('content').oninput=null;origNewMemo();bottom.classList.remove('hidden')}));c.append(diaryBtn('📂 기존 메모 목록',()=>diaryOpen()));c.append(diaryText('p','small','기존 스마트 메모 자료는 그대로 유지됩니다.'))}
 function diaryNew(){if(diaryTab==='daily'){diaryCapture();if(!confirm('새 날짜의 일일 페이지로 이동할까요?'))return;diaryDate=new Date().toLocaleDateString('sv-SE');diarySwitch('daily')}else if(diaryTab==='memo'){diaryMemo();pane.querySelector('button')?.click()}else diarySwitch('daily')}
@@ -483,7 +483,7 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  const toolbars=Array.from(panel.querySelectorAll(':scope > .toolbar'));
  if(toolbars.length<2)return;
  let activeTool='pen',zoom=1,selection=[],clipboard=[],lassoStart=null,lmouse=null;
- let lassoPath=[],lassoPointer=null,moveOrigin=null,moveBase=null,pasteAnchor=null,longPressTimer=null;
+ let lassoPath=[],lassoPointer=null,moveOrigin=null,moveBase=null,pasteAnchor=null,longPressTimer=null,tapMode=false,moved=false,anchor=null;
  const dock=document.createElement('div');dock.className='sg-dock';
  const nav=document.createElement('div');nav.className='sg-dock-nav';
  const makeBtn=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;return b};
@@ -500,7 +500,11 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  const menu=document.createElement('div');menu.className='sg-lasso-menu';menu.hidden=true;
  const outline=document.createElement('div');outline.id='sgLassoOutline';outline.hidden=true;surface.append(outline);
  function showOutline(a,b){const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);outline.style.left=(x*100)+'%';outline.style.top=(y*100)+'%';outline.style.width=(Math.abs(a[0]-b[0])*100)+'%';outline.style.height=(Math.abs(a[1]-b[1])*100)+'%';outline.hidden=false}
- function hideOutline(){outline.hidden=true}
+ const ns='http://www.w3.org/2000/svg',trace=document.createElementNS(ns,'svg'),tracePath=document.createElementNS(ns,'path');
+ trace.id='sgLassoTrace';trace.setAttribute('viewBox','0 0 1000 1000');trace.setAttribute('preserveAspectRatio','none');trace.setAttribute('aria-hidden','true');trace.hidden=true;
+ tracePath.setAttribute('vector-effect','non-scaling-stroke');trace.append(tracePath);surface.append(trace);
+ function hideTrace(){trace.hidden=true;trace.setAttribute('hidden','');tracePath.removeAttribute('d')}
+ function hideOutline(){outline.hidden=true;hideTrace()}
  
  const pen=document.getElementById('penTool'),eraserBtn=document.getElementById('eraserTool');
  function choose(mode){activeTool=mode;selection=[];menu.hidden=true;hideOutline();if(mode==='pen'||mode==='eraser')setEraser(mode==='eraser');else{eraser=false;pen.classList.remove('selected-tool');eraserBtn.classList.remove('selected-tool')};high.classList.toggle('selected-tool',mode==='highlight');lasso.classList.toggle('selected-tool',mode==='lasso');}
@@ -510,11 +514,11 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  function cloneStroke(st){return JSON.parse(JSON.stringify(st))}
  function commitSelection(){hasDrawing=strokes.length>0;redraw();if(diaryTab==='daily'&&typeof diaryCapture==='function')diaryCapture();}
  function selectedBounds(){const pts=selection.flatMap(i=>strokes[i]?.points||[]);if(!pts.length)return null;return [Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]}
- function displaySelection(){const b=selectedBounds();if(!b){hideOutline();menu.hidden=true;return}showOutline([b[0],b[1]],[b[2],b[3]]);menu.hidden=false;document.getElementById('status').textContent=selection.length+'개 필기 획 선택 · 선택 영역을 끌어 이동할 수 있어요.'}
+ function displaySelection(){const b=selectedBounds();if(!b){hideOutline();menu.hidden=true;return}hideTrace();showOutline([b[0],b[1]],[b[2],b[3]]);anchor=anchor||[(b[0]+b[2])/2,b[1]];positionContext();document.getElementById('status').textContent=selection.length+'개 필기 획 선택 · 손가락으로 눌러 메뉴 열기'}
  function removeSelected(){const ids=new Set(selection);strokes=strokes.filter((_,i)=>!ids.has(i));selection=[];menu.hidden=true;hideOutline();commitSelection()}
  function pasteAt(anchor){if(!clipboard.length){alert('먼저 손글씨를 복사해 주세요.');return}const all=clipboard.flatMap(s=>s.points||[]);if(!all.length)return;const minX=Math.min(...all.map(p=>p[0])),minY=Math.min(...all.map(p=>p[1]));const dx=(anchor?anchor[0]:minX+.035)-minX,dy=(anchor?anchor[1]:minY+.035)-minY;const clone=clipboard.map(s=>{const n=cloneStroke(s);n.points=n.points.map(p=>[Math.max(0,Math.min(1,p[0]+dx)),Math.max(0,Math.min(1,p[1]+dy))]);return n});const first=strokes.length;strokes.push(...clone);selection=clone.map((_,i)=>first+i);pasteAnchor=null;commitSelection();displaySelection()}
  menu.append(makeBtn('복사',()=>{clipboard=selection.map(i=>cloneStroke(strokes[i]));document.getElementById('status').textContent='복사 완료 · 붙여넣을 위치를 길게 누르세요.';menu.hidden=true;hideOutline()}),makeBtn('잘라내기',()=>{clipboard=selection.map(i=>cloneStroke(strokes[i]));removeSelected();document.getElementById('status').textContent='잘라내기 완료 · 원하는 위치를 길게 누르세요.'}),makeBtn('이동',()=>{displaySelection();document.getElementById('status').textContent='선택 영역 안을 펜이나 손가락으로 끌어 이동하세요.'}),makeBtn('붙여넣기',()=>pasteAt(pasteAnchor)),makeBtn('삭제',removeSelected),makeBtn('취소',()=>{selection=[];menu.hidden=true;hideOutline();redraw()}));
- dock.append(toolbars[0],toolbars[1],menu,nav);
+ dock.append(toolbars[0],toolbars[1],nav);document.body.append(menu);menu.id='sgLassoContext';menu.setAttribute('role','group');menu.setAttribute('aria-label','올가미 선택 메뉴');
  nav.append(makeBtn('🏠 홈',()=>diarySwitch('cover')),makeBtn('📖 목차',()=>diarySwitch('calendar')),makeBtn('📂 불러오기',()=>diaryOpen()),makeBtn('💾 저장',()=>diarySave(true)),makeBtn('📄 전체 PDF',exportPDF));
  document.body.append(dock);
  function updateDock(){const visible=document.body.classList.contains('sg-writing-top')&&!document.getElementById('editView').classList.contains('hidden');dock.style.display=visible?'block':'none';if(visible){document.getElementById('editView').style.paddingBottom=(dock.offsetHeight+22)+'px'} }
@@ -525,15 +529,81 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  // Freehand lasso: select strokes inside a drawn contour, and drag the selection.
  function pointInPoly(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
  function inSelectedBounds(p){const b=selectedBounds();return !!b&&p[0]>=b[0]-.015&&p[0]<=b[2]+.015&&p[1]>=b[1]-.015&&p[1]<=b[3]+.015}
- function showPath(){if(!lassoPath.length)return;const xs=lassoPath.map(p=>p[0]),ys=lassoPath.map(p=>p[1]);showOutline([Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)])}
- function finishLasso(){if(lassoPath.length<3){selection=[];hideOutline();menu.hidden=true;return}const polygon=lassoPath.slice();selection=strokes.map((s,i)=>({s,i})).filter(({s})=>{if(!s.points?.length)return false;const inside=s.points.filter(p=>pointInPoly(p,polygon)).length;return inside>=Math.max(1,Math.ceil(s.points.length*.5))}).map(x=>x.i);lassoPath=[];displaySelection()}
- function endMove(){if(!moveOrigin)return;moveOrigin=null;moveBase=null;commitSelection();displaySelection()}
- canvas.addEventListener('pointerdown',ev=>{if(activeTool!=='lasso')return;ev.preventDefault();ev.stopImmediatePropagation();if(lassoPointer!==null)return;lassoPointer=ev.pointerId;const p=point(ev);try{canvas.setPointerCapture(ev.pointerId)}catch(e){}if(selection.length&&inSelectedBounds(p)){moveOrigin=p;moveBase=selection.map(i=>cloneStroke(strokes[i]));return}selection=[];menu.hidden=true;lassoPath=[p];showPath();if(clipboard.length){pasteAnchor=p;longPressTimer=setTimeout(()=>{if(lassoPath.length<=2){lassoPath=[];hideOutline();if(confirm('이 위치에 복사한 손글씨를 붙여넣을까요?'))pasteAt(p)}},650)}},true);
- canvas.addEventListener('pointermove',ev=>{if(activeTool!=='lasso'||lassoPointer!==ev.pointerId)return;ev.preventDefault();ev.stopImmediatePropagation();const p=point(ev);if(moveOrigin){const dx=p[0]-moveOrigin[0],dy=p[1]-moveOrigin[1];selection.forEach((idx,k)=>{strokes[idx].points=moveBase[k].points.map(q=>[Math.max(0,Math.min(1,q[0]+dx)),Math.max(0,Math.min(1,q[1]+dy))])});redraw();displaySelection();return}if(lassoPath.length){if(longPressTimer&&Math.hypot(p[0]-lassoPath[0][0],p[1]-lassoPath[0][1])>.015){clearTimeout(longPressTimer);longPressTimer=null}lassoPath.push(p);showPath()}},true);
- function lassoEnd(ev){if(activeTool!=='lasso'||lassoPointer!==ev.pointerId)return;ev.preventDefault();ev.stopImmediatePropagation();clearTimeout(longPressTimer);longPressTimer=null;lassoPointer=null;if(moveOrigin)endMove();else finishLasso()}
+ function showPath(){
+  if(!lassoPath.length)return;outline.hidden=true;trace.hidden=false;trace.removeAttribute('hidden');
+  tracePath.setAttribute('d',lassoPath.map((p,i)=>(i?'L':'M')+(p[0]*1000).toFixed(1)+' '+(p[1]*1000).toFixed(1)).join(' '));
+ }
+ function positionContext(){
+  if(!anchor||document.getElementById('editView').classList.contains('hidden')){menu.hidden=true;return}
+  const r=canvas.getBoundingClientRect(),v=window.visualViewport,l=v?.offsetLeft||0,t=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
+  const x=r.left+r.width*anchor[0],y=r.top+r.height*anchor[1];
+  if(x<l||x>l+w||y<t||y>t+h){menu.hidden=true;return}
+  menu.style.maxWidth=Math.max(140,w-14)+'px';menu.hidden=false;
+  const size=menu.getBoundingClientRect();
+  menu.style.left=Math.max(l+7,Math.min(x+7,l+w-size.width-7))+'px';
+  const up=y-size.height-12,down=y+12;menu.style.top=Math.max(t+7,Math.min(up>=t+7?up:down,t+h-size.height-7))+'px';
+ }
+ window.addEventListener('scroll',()=>{if(!menu.hidden)positionContext()},{passive:true});
+ window.addEventListener('resize',()=>{if(!menu.hidden)positionContext()},{passive:true});
+ window.visualViewport?.addEventListener('resize',()=>{if(!menu.hidden)positionContext()},{passive:true});
+ function finishLasso(){
+  if(lassoPath.length<3){selection=[];anchor=null;hideOutline();menu.hidden=true;return}
+  const polygon=lassoPath.slice();lassoPath=[];hideTrace();
+  selection=strokes.map((s,i)=>({s,i})).filter(({s})=>{if(!s.points?.length)return false;const inside=s.points.filter(p=>pointInPoly(p,polygon)).length;return inside>=Math.max(1,Math.ceil(s.points.length*.5))}).map(x=>x.i);
+  const b=selectedBounds();anchor=b?[(b[0]+b[2])/2,b[1]]:null;displaySelection();
+ }
+ function endMove(p){if(!moveOrigin)return;moveOrigin=null;moveBase=null;anchor=p||null;commitSelection();displaySelection()}
+ const priorLoad=loadDrawing;loadDrawing=function(raw){
+  if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null}selection=[];lassoPath=[];lassoPointer=null;moveOrigin=null;moveBase=null;anchor=null;pasteAnchor=null;tapMode=false;menu.hidden=true;hideOutline();return priorLoad.apply(this,arguments)
+ };
+ canvas.addEventListener('pointerdown',ev=>{
+  if(activeTool!=='lasso')return;ev.preventDefault();ev.stopImmediatePropagation();
+  if(lassoPointer!==null||(ev.pointerType==='mouse'&&ev.button!==0))return;
+  lassoPointer=ev.pointerId;const p=point(ev);moved=false;tapMode=false;try{canvas.setPointerCapture(ev.pointerId)}catch(_){}
+  if(selection.length&&inSelectedBounds(p)){
+   moveOrigin=p;moveBase=selection.map(i=>cloneStroke(strokes[i]));tapMode=ev.pointerType==='touch'&&document.getElementById('inputMode').value==='pen';return;
+  }
+  selection=[];anchor=null;menu.hidden=true;pasteAnchor=null;lassoPath=[p];showPath();
+  if(clipboard.length){
+   pasteAnchor=p;longPressTimer=setTimeout(()=>{if(lassoPath.length<=2){
+    lassoPath=[];hideOutline();if(confirm('이 위치에 복사한 손글씨를 붙여넣을까요?')){anchor=p;pasteAt(p)}
+   }},650);
+  }
+ },true);
+ canvas.addEventListener('pointermove',ev=>{
+  if(activeTool!=='lasso'||lassoPointer!==ev.pointerId)return;ev.preventDefault();ev.stopImmediatePropagation();const p=point(ev);
+  if(moveOrigin){
+   if(tapMode)return;
+   const dx=p[0]-moveOrigin[0],dy=p[1]-moveOrigin[1];
+   if(!moved&&Math.hypot(dx,dy)<.006)return;moved=true;
+   selection.forEach((idx,k)=>{if(strokes[idx]&&moveBase[k])strokes[idx].points=moveBase[k].points.map(q=>[Math.max(0,Math.min(1,q[0]+dx)),Math.max(0,Math.min(1,q[1]+dy))])});
+   redraw();const b=selectedBounds();if(b)showOutline([b[0],b[1]],[b[2],b[3]]);menu.hidden=true;return;
+  }
+  if(lassoPath.length){
+   if(longPressTimer&&Math.hypot(p[0]-lassoPath[0][0],p[1]-lassoPath[0][1])>.015){clearTimeout(longPressTimer);longPressTimer=null}
+   lassoPath.push(p);showPath();
+  }
+ },true);
+ function lassoEnd(ev){
+  if(activeTool!=='lasso'||lassoPointer!==ev.pointerId)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  if(longPressTimer)clearTimeout(longPressTimer);longPressTimer=null;lassoPointer=null;
+  const p=point(ev);
+  if(ev.type==='pointercancel'){
+   if(moveOrigin&&moved){selection.forEach((idx,k)=>{if(strokes[idx]&&moveBase[k])strokes[idx].points=moveBase[k].points});redraw()}
+   moveOrigin=null;moveBase=null;lassoPath=[];hideTrace();if(selection.length)displaySelection();return;
+  }
+  if(moveOrigin){
+   if(moved){endMove(p);return}
+   moveOrigin=null;moveBase=null;anchor=p;displaySelection();return;
+  }
+  if(lassoPath.length)finishLasso();
+ }
  canvas.addEventListener('pointerup',lassoEnd,true);
  canvas.addEventListener('pointercancel',lassoEnd,true);
- canvas.addEventListener('contextmenu',ev=>{if(activeTool!=='lasso'||!clipboard.length)return;ev.preventDefault();pasteAnchor=point(ev);if(confirm('이 위치에 복사한 손글씨를 붙여넣을까요?'))pasteAt(pasteAnchor)},true);
+ canvas.addEventListener('contextmenu',ev=>{if(activeTool!=='lasso'||!clipboard.length)return;ev.preventDefault();pasteAnchor=point(ev);if(confirm('이 위치에 복사한 손글씨를 붙여넣을까요?')){anchor=pasteAnchor;pasteAt(pasteAnchor)}},true);
+ document.addEventListener('pointerdown',e=>{if(!menu.hidden&&e.target!==canvas&&!menu.contains(e.target)){menu.hidden=true}},true);
+
  // Default writing preferences, without altering any existing saved document strokes.
  const color=document.getElementById('penColor'),size=document.getElementById('penSize');
  color.value='#1769d2';size.value='1.5';document.getElementById('penSizeValue').textContent='1.5';saveToolSettings();
@@ -564,8 +634,8 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  resetExtras=function(){oldResetExtras();$('paperType').value=DEFAULT_PAPER;$('paperSpacing').value='40';changePaper();};
  // The original diary tab switch can trigger memo creation. Restored records are accessed
  // through the existing "불러오기" list; daily records through the dated daily calendar.
- function storageSnapshot(){return {memo:localStorage.getItem(KEY),diary:localStorage.getItem(DIARY_KEY)};}
- function restoreStorage(snapshot){for(const [k,v] of [[KEY,snapshot.memo],[DIARY_KEY,snapshot.diary]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}}
+ function storageSnapshot(){return {memo:localStorage.getItem(KEY),diary:localStorage.getItem(DIARY_KEY),signature:localStorage.getItem('sg_smart_memo_cover_signature_v159')};}
+ function restoreStorage(snapshot){for(const [k,v] of [[KEY,snapshot.memo],[DIARY_KEY,snapshot.diary],['sg_smart_memo_cover_signature_v159',snapshot.signature]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}}
  restoreFile=async function(ev){
   const file=ev.target.files&&ev.target.files[0];if(!file)return;
   try{
@@ -583,7 +653,13 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
     const nextMemos=JSON.parse(JSON.stringify(data.memos));
     const nextDiary=combined?JSON.parse(JSON.stringify(data.diary)):null;
     localStorage.setItem(KEY,JSON.stringify(nextMemos));
-    if(combined)localStorage.setItem(DIARY_KEY,JSON.stringify(nextDiary));
+    if(combined){
+      localStorage.setItem(DIARY_KEY,JSON.stringify(nextDiary));
+      if(Object.prototype.hasOwnProperty.call(data,'coverSignature')){
+       if(!window.sgMemoSignatureValid(data.coverSignature))throw Error('표지 서명 자료 형식이 올바르지 않습니다.');
+       localStorage.setItem('sg_smart_memo_cover_signature_v159',JSON.stringify(data.coverSignature));
+      }
+     }
     memos=nextMemos;
     if(combined)diary={cover:nextDiary.cover||{title:'',affiliation:'',name:''},notes:nextDiary.notes||{},days:nextDiary.days||{}};
     // Clear stale editor buffers so switching tabs cannot write pre-restore ink back.
@@ -873,7 +949,7 @@ body.writing-mode #paperSurface{min-height:0!important}
  diaryStep=function(delta){
   if(!verifiedCapture())return;
   const d=new Date(diaryDate+'T12:00:00');d.setDate(d.getDate()+delta);
-  diaryDate=d.toLocaleDateString('sv-SE');diarySwitch('daily');
+  diaryDate=d.toLocaleDateString('sv-SE');diaryTab='__safe_transition__';diarySwitch('daily');
  };
  // Also prevent the stale 50ms pointerup timer from overwriting a different date.
  // verifiedCapture checks the date printed in the editor before any write.
@@ -886,7 +962,7 @@ body.writing-mode #paperSurface{min-height:0!important}
    if(!target||target===diaryDate)return;
    if(!verifiedCapture()){this.value=diaryDate;return;}
    diaryDate=target;
-   diarySwitch('daily');
+   diaryTab='__safe_transition__';diarySwitch('daily');
   };
  };
  // Capture when a stroke completes, without assuming a download equals a saved file.
@@ -916,7 +992,7 @@ body.writing-mode #paperSurface{min-height:0!important}
    const stored=JSON.parse(localStorage.getItem(key)||'null');
    if(!stored||!stored.days)throw Error('저장된 일일 기록을 읽지 못했습니다.');
    for(const [date,d] of Object.entries(stored.days))if(!validateDay(d))throw Error(date+' 필기 데이터가 손상되어 백업을 중단했습니다.');
-   const payload={app:'sg-smart-diary',version:3,diary:stored,memos,exportedAt:new Date().toISOString()};
+   const payload={app:'sg-smart-diary',version:3,diary:stored,memos,...window.sgMemoSignatureBackup(),exportedAt:new Date().toISOString()};
    // Parse the generated text once more before offering it as a backup.
    JSON.parse(JSON.stringify(payload));
    downloadJSON(payload,'smart-diary-backup-'+stamp()+'.json');
@@ -931,12 +1007,13 @@ body.writing-mode #paperSurface{min-height:0!important}
    if(data.app!=='sg-smart-diary'&&data.app!=='sg-smart-memo')throw Error('지원하지 않는 백업 형식');
    if(!Array.isArray(data.memos))throw Error('메모 목록 형식 오류');
    if(data.app==='sg-smart-diary'){
+    if(Object.prototype.hasOwnProperty.call(data,'coverSignature')&&!window.sgMemoSignatureValid(data.coverSignature))throw Error('표지 서명 자료 형식이 올바르지 않습니다.');
     if(!data.diary||!data.diary.days||typeof data.diary.days!=='object')throw Error('일일 기록 형식 오류');
     for(const [date,d] of Object.entries(data.diary.days))if(!validateDay(d))throw Error(date+' 손글씨 데이터 형식 오류');
    }
    if(!confirm('복원하면 현재 데이터가 교체됩니다.\n복원 전에 현재 데이터를 별도 복구 파일로 내보낼까요?\n확인을 누르면 복구 파일을 먼저 생성합니다.'))return;
    const currentDiary=JSON.parse(localStorage.getItem(key)||'null');
-   downloadJSON({app:'sg-smart-diary',version:3,diary:currentDiary||diary,memos,exportedAt:new Date().toISOString()},'smart-diary-before-restore-'+stamp()+'.json');
+   downloadJSON({app:'sg-smart-diary',version:3,diary:currentDiary||diary,memos,...window.sgMemoSignatureBackup(),exportedAt:new Date().toISOString()},'smart-diary-before-restore-'+stamp()+'.json');
    if(!confirm('방금 내보낸 복구 파일을 파일 앱에 저장했나요?\n저장한 것을 확인한 경우에만 복원을 진행하세요.'))return;
    // Let the existing restore implementation perform its own confirmation and rollback.
    const beforeTab=diaryTab;
@@ -1114,14 +1191,79 @@ body[data-sg-memo-tab="memo"].sg-memo-editing #editView>.extras{display:block}
  const h=document.querySelector('header'),sub=h.querySelector('.sub'),line=document.createElement('div');
  line.className='sg-memo-header';line.append(h.querySelector('h1'));
  const log=document.createElement('div');log.id='sgMemoVersionLog';log.hidden=true;
- const v=button('v1.6.0',()=>{log.hidden=!log.hidden;v.setAttribute('aria-expanded',String(!log.hidden))});v.id='sgMemoVersion';v.setAttribute('aria-expanded','false');v.setAttribute('aria-controls',log.id);
+ const v=button('v1.6.1',()=>{log.hidden=!log.hidden;v.setAttribute('aria-expanded',String(!log.hidden))});v.id='sgMemoVersion';v.setAttribute('aria-expanded','false');v.setAttribute('aria-controls',log.id);
  line.append(v);h.prepend(line);sub.hidden=true;h.append(log);
- for(const [version,summary] of [['1.6.0','2026-12-13 · 일반 화면의 손글씨 표시와 제목·사진 위치, 필기 도구·플래너 메뉴 한 줄 정리'],['1.5.9','자유형 올가미, 선택 이동, 위치 지정 붙여넣기, 안전 백업']]){
+ for(const [version,summary] of [['1.6.1','2026-12-13 · 표지 서명 복구, 일일 플랜 앞뒤 이동, 자유곡선 및 선택 메뉴'],['1.6.0','2026-12-13 · 일반 화면의 손글씨 표시와 제목·사진 위치, 필기 도구·플래너 메뉴 한 줄 정리'],['1.5.9','자유형 올가미, 선택 이동, 위치 지정 붙여넣기, 안전 백업']]){
   const p=document.createElement('p');p.textContent='v'+version+' · '+summary;const t=document.createElement('textarea'),key='sg_memo_ver_note_'+version;
   t.rows=1;t.placeholder='이 버전 테스트 메모';t.setAttribute('aria-label','v'+version+' 테스트 메모');
   try{t.value=localStorage.getItem(key)||''}catch(_){}
   t.onchange=()=>{try{localStorage.setItem(key,t.value.slice(0,3000))}catch(_){$('status').textContent='테스트 메모를 저장하지 못했어요.'}};
   log.append(p,t);
  }
+})();
+</script><style id="sg-v161-style">.sg-daily-title-row{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:nowrap;overflow-x:auto}
+.sg-daily-title-row h2{flex:none;white-space:nowrap;font-size:clamp(12px,3.6vw,16px)!important;margin:4px 0}
+.sg-daily-pager{display:flex;gap:4px;flex:none}
+.sg-daily-pager button{font-size:12px;white-space:nowrap;padding:5px 7px;min-height:33px}
+#sgLassoTrace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:8}
+#sgLassoTrace[hidden],#sgLassoContext[hidden]{display:none!important}
+#sgLassoTrace path{stroke:#70309f;stroke-width:2px;stroke-dasharray:4 3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sgLassoContext{position:fixed;z-index:120;display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;background:#f7ecff;border:1px solid #b184d6;border-radius:9px;box-shadow:0 2px 12px #27114455;padding:5px}
+#sgLassoContext button{flex:none;white-space:nowrap;padding:5px 8px!important;font-size:12px;min-height:36px}
+#somiSignatureBox{margin:12px auto 4px;width:100%;max-width:520px;text-align:left;border:1px solid #d5b66b;border-radius:12px;padding:9px;background:#fffcf3}
+#somiSignatureBox strong{display:block}
+#somiSignatureCanvas{width:100%;height:auto!important;aspect-ratio:496/125;min-height:0!important;background:linear-gradient(0deg,transparent 24%,#c9a856 24%,#c9a856 25%,transparent 25%),#fff;border:1px solid #eed7a3;border-radius:8px;touch-action:none;display:block}
+#somiSignatureBox .signature-credit{font-size:12px;color:#765c27;text-align:right;margin:5px 0 0}
+#somiSignatureBox .signature-actions{display:flex;flex-wrap:nowrap;gap:5px;margin-top:5px;justify-content:flex-end}
+#somiSignatureBox .signature-actions button{font-size:12px;padding:5px 7px;white-space:nowrap}
+</style><script id="sg-v161-signature">(()=>{
+ 'use strict';
+ const key='sg_smart_memo_cover_signature_v159';
+ const W=496,H=125;
+ const make=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
+ function valid(strokes){return Array.isArray(strokes)&&strokes.every(row=>Array.isArray(row)&&row.every(p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(Number.isFinite)))}
+ function read(){const raw=localStorage.getItem(key);if(raw===null)return null;const value=JSON.parse(raw);if(!valid(value))throw Error('기존 서명 형식을 읽지 못했어요. 기존 내용은 유지됩니다.');return value}
+ window.sgMemoSignatureValid=valid;
+ window.sgMemoSignatureBackup=()=>{const value=read();return value===null?{}:{coverSignature:value}};
+ function mount(){
+  const cover=document.querySelector('#diaryPane .cover');if(!cover||cover.querySelector('#somiSignatureBox'))return;
+  const box=make('section');box.id='somiSignatureBox';
+  const title=make('strong','✍️ 상근이의 사인'),note=make('p','애플펜슬 또는 손가락으로 서명 · 이 기기에 자동 저장');note.className='hint';note.setAttribute('role','status');
+  const c=make('canvas');c.id='somiSignatureCanvas';c.width=W*2;c.height=H*2;c.setAttribute('aria-label','표지 손글씨 서명');
+  const credit=make('p','함께 만든 소미 🌱');credit.className='signature-credit';
+  const row=make('div');row.className='signature-actions';
+  const undo=make('button','↶ 한 획 취소'),clear=make('button','서명 지우기');undo.type=clear.type='button';row.append(undo,clear);
+  box.append(title,note,c,credit,row);
+  const expand=[...cover.querySelectorAll('button')].find(b=>b.textContent.includes('다이어리 펼치기'));
+  if(expand)expand.after(box);else cover.append(box);
+  let strokes=[],pid=null,draft=null,usable=true;
+  try{strokes=read()||[]}catch(e){note.textContent=e.message;usable=false;undo.disabled=true;clear.disabled=true}
+  const ctx=c.getContext('2d');
+  function paint(){
+    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);ctx.strokeStyle='#245298';ctx.lineWidth=1.7;ctx.lineCap='round';ctx.lineJoin='round';
+    for(const st of [...strokes,...(draft?[draft]:[])]){
+      if(!st.length)continue;ctx.beginPath();ctx.moveTo(st[0][0]*W,st[0][1]*H);
+      if(st.length===1)ctx.lineTo(st[0][0]*W+.01,st[0][1]*H+.01);
+      for(let i=1;i<st.length;i++)ctx.lineTo(st[i][0]*W,st[i][1]*H);
+      ctx.stroke();
+    }
+  }
+  function write(next){
+    try{localStorage.setItem(key,JSON.stringify(next));strokes=next;note.textContent='이 기기에 사인을 저장했어요.'}
+    catch(_){note.textContent='저장 공간이 부족해요. 기존 사인은 그대로 두었습니다.'}
+    paint();
+  }
+  function pt(e){const r=c.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))]}
+  c.addEventListener('pointerdown',e=>{if(!usable||pid!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();pid=e.pointerId;draft=[pt(e)];try{c.setPointerCapture(pid)}catch(_){}paint()});
+  c.addEventListener('pointermove',e=>{if(pid!==e.pointerId||!draft)return;e.preventDefault();draft.push(pt(e));paint()});
+  c.addEventListener('pointerup',e=>{if(pid!==e.pointerId||!draft)return;const next=[...strokes,draft];draft=null;pid=null;write(next)});
+  const discard=e=>{if(pid!==e.pointerId)return;pid=null;draft=null;paint()};
+  c.addEventListener('pointercancel',discard);c.addEventListener('lostpointercapture',discard);
+  undo.onclick=()=>{if(pid===null&&strokes.length)write(strokes.slice(0,-1))};
+  clear.onclick=()=>{if(pid===null&&strokes.length&&confirm('표지 사인을 지울까요?'))write([])};
+  paint();
+ }
+ const previous=diaryCover;diaryCover=function(){const result=previous.apply(this,arguments);mount();return result};
+ mount();
 })();
 </script></body></html>
