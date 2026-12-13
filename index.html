@@ -655,7 +655,42 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&initialDistance){const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(initialZoom*dist/initialDistance)}},{passive:true});
  surface.addEventListener('touchend',e=>{if(e.touches.length<2)initialDistance=0},{passive:true});
  // Print all handwritten pages as A4; iOS print sheet can save the result to Files as PDF.
- function exportPDF(){try{syncPage();const data=diaryTab==='daily'?pages:(Array.isArray(pages)?pages:[]);const images=[];for(const raw of data){const tmp=document.createElement('canvas');tmp.width=1240;tmp.height=1754;const c=tmp.getContext('2d');c.fillStyle='white';c.fillRect(0,0,tmp.width,tmp.height);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)){for(const st of arr){if(!st.points?.length)continue;c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation=st.erase?'destination-out':'source-over';c.strokeStyle=st.color||'#1769d2';c.lineWidth=(st.size||1.5)*1.5;c.beginPath();st.points.forEach((p,i)=>i?c.lineTo(p[0]*tmp.width,p[1]*tmp.height):c.moveTo(p[0]*tmp.width,p[1]*tmp.height));c.stroke();c.restore()}}}images.push(tmp.toDataURL('image/png'))}if(!images.length){alert('출력할 페이지가 없습니다.');return}const w=window.open('','_blank');if(!w){alert('팝업이 차단됐어요. Safari에서 팝업을 허용한 후 다시 시도해 주세요.');return}w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;break-after:page;object-fit:contain}</style></head><body>'+images.map(src=>'<img src="'+src+'">').join('')+'</body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
+ function exportPDF(){try{syncPage();const data=diaryTab==='daily'?pages:(Array.isArray(pages)?pages:[]);const images=[];for(const raw of data){const tmp=document.createElement('canvas');tmp.width=1240;tmp.height=1754;const c=tmp.getContext('2d');c.fillStyle='white';c.fillRect(0,0,tmp.width,tmp.height);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)){for(const st of arr){if(!st.points?.length)continue;c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation=st.erase?'destination-out':'source-over';c.strokeStyle=st.color||'#1769d2';c.lineWidth=(st.size||1.5)*1.5;c.beginPath();st.points.forEach((p,i)=>i?c.lineTo(p[0]*tmp.width,p[1]*tmp.height):c.moveTo(p[0]*tmp.width,p[1]*tmp.height));c.stroke();c.restore()}}}images.push(tmp.toDataURL('image/png'))}if(!images.length){alert('출력할 페이지가 없습니다.');return}const w=window.open('','_blank');if(!w){alert('팝업이 차단됐어요. Safari에서 팝업을 허용한 후 다시 시도해 주세요.');return}w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;break-after:page;object-fit:contain}</style></head><body>'+images.map(src=>'<img src="'+src+'">').join('')+'
+<style id="sg-v163-duo-layout">
+/* Duo landscape: keep every writing control visible, without changing stroke data. */
+html,body{max-width:100%;overflow-x:hidden}
+#editView,#editView .drawpanel,#editView .sg-memo-full-tools,.sg-dock{min-width:0;max-width:100%;box-sizing:border-box}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock>.toolbar,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav{
+ display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;overflow-y:visible!important;
+ justify-content:flex-start!important;align-content:start;gap:5px!important;max-width:100%;white-space:normal;
+}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar>*,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock>.toolbar>*,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav>*{flex:0 0 auto;max-width:100%}
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock{max-height:min(38dvh,290px);overflow-y:auto;overscroll-behavior:contain}
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .toolbar select{width:auto;max-width:145px}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .drawing-heading{flex-wrap:wrap}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-page-select{flex-wrap:wrap;max-width:100%}
+body.sg-memo-editing:not(.sg-memo-normal) #paperSurface{width:100%;max-width:100%;min-width:0}
+@media(orientation:landscape) and (max-height:750px){
+ body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar{gap:4px!important}
+ body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools button,
+ body.sg-memo-editing:not(.sg-memo-normal) .sg-dock button{font-size:12px;padding:5px 7px}
+ body.sg-memo-editing:not(.sg-memo-normal) .sg-dock{max-height:42dvh}
+}
+</style>
+<script id="sg-v163-duo-layout-js">(()=>{
+ const dock=document.querySelector('.sg-dock');if(!dock)return;
+ function refresh(){if(!document.body.classList.contains('sg-memo-editing'))return;
+  document.getElementById('editView')?.style.setProperty('--sg-memo-dock-height',Math.ceil(dock.getBoundingClientRect().height)+'px');
+ }
+ if(typeof ResizeObserver==='function')new ResizeObserver(refresh).observe(dock);
+ window.addEventListener('resize',()=>requestAnimationFrame(refresh));
+ requestAnimationFrame(refresh);
+})();</script>
+</body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
 })();
@@ -1234,7 +1269,7 @@ body[data-sg-memo-tab="memo"].sg-memo-editing #editView>.extras{display:block}
  const h=document.querySelector('header'),sub=h.querySelector('.sub'),line=document.createElement('div');
  line.className='sg-memo-header';line.append(h.querySelector('h1'));
  const log=document.createElement('div');log.id='sgMemoVersionLog';log.hidden=true;
- const v=button('v1.6.2',()=>{log.hidden=!log.hidden;v.setAttribute('aria-expanded',String(!log.hidden))});v.id='sgMemoVersion';v.setAttribute('aria-expanded','false');v.setAttribute('aria-controls',log.id);
+ const v=button('v1.6.3',()=>{log.hidden=!log.hidden;v.setAttribute('aria-expanded',String(!log.hidden))});v.id='sgMemoVersion';v.setAttribute('aria-expanded','false');v.setAttribute('aria-controls',log.id);
  line.append(v);h.prepend(line);sub.hidden=true;h.append(log);
  for(const [version,summary] of [['1.6.2','2026-12-13 · 전체화면 펜 도구를 위로 이동 · 복사 후 탭으로 붙여넣기'],['1.6.1','2026-12-13 · 표지 서명 복구, 일일 플랜 앞뒤 이동, 자유곡선 및 선택 메뉴'],['1.6.0','2026-12-13 · 일반 화면의 손글씨 표시와 제목·사진 위치, 필기 도구·플래너 메뉴 한 줄 정리'],['1.5.9','자유형 올가미, 선택 이동, 위치 지정 붙여넣기, 안전 백업']]){
   const p=document.createElement('p');p.textContent='v'+version+' · '+summary;const t=document.createElement('textarea'),key='sg_memo_ver_note_'+version;
@@ -1327,4 +1362,39 @@ body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav button{flex:none
 #sgLassoPasteContext{position:fixed;z-index:121;display:flex;gap:4px;flex-wrap:nowrap;background:#f7ecff;border:1px solid #b184d6;border-radius:9px;box-shadow:0 2px 12px #27114455;padding:5px}
 #sgLassoPasteContext[hidden]{display:none!important}
 #sgLassoPasteContext button{white-space:nowrap;min-height:38px;font-size:13px;padding:6px 11px}
-</style></body></html>
+</style>
+<style id="sg-v163-duo-layout">
+/* Duo landscape: keep every writing control visible, without changing stroke data. */
+html,body{max-width:100%;overflow-x:hidden}
+#editView,#editView .drawpanel,#editView .sg-memo-full-tools,.sg-dock{min-width:0;max-width:100%;box-sizing:border-box}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock>.toolbar,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav{
+ display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;overflow-y:visible!important;
+ justify-content:flex-start!important;align-content:start;gap:5px!important;max-width:100%;white-space:normal;
+}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar>*,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock>.toolbar>*,
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav>*{flex:0 0 auto;max-width:100%}
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock{max-height:min(38dvh,290px);overflow-y:auto;overscroll-behavior:contain}
+body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .toolbar select{width:auto;max-width:145px}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .drawing-heading{flex-wrap:wrap}
+body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-page-select{flex-wrap:wrap;max-width:100%}
+body.sg-memo-editing:not(.sg-memo-normal) #paperSurface{width:100%;max-width:100%;min-width:0}
+@media(orientation:landscape) and (max-height:750px){
+ body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar{gap:4px!important}
+ body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools button,
+ body.sg-memo-editing:not(.sg-memo-normal) .sg-dock button{font-size:12px;padding:5px 7px}
+ body.sg-memo-editing:not(.sg-memo-normal) .sg-dock{max-height:42dvh}
+}
+</style>
+<script id="sg-v163-duo-layout-js">(()=>{
+ const dock=document.querySelector('.sg-dock');if(!dock)return;
+ function refresh(){if(!document.body.classList.contains('sg-memo-editing'))return;
+  document.getElementById('editView')?.style.setProperty('--sg-memo-dock-height',Math.ceil(dock.getBoundingClientRect().height)+'px');
+ }
+ if(typeof ResizeObserver==='function')new ResizeObserver(refresh).observe(dock);
+ window.addEventListener('resize',()=>requestAnimationFrame(refresh));
+ requestAnimationFrame(refresh);
+})();</script>
+</body></html>
