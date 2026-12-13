@@ -690,6 +690,40 @@ body.sg-memo-editing:not(.sg-memo-normal) #paperSurface{width:100%;max-width:100
  window.addEventListener('resize',()=>requestAnimationFrame(refresh));
  requestAnimationFrame(refresh);
 })();</script>
+<!-- SOMI universal launch and friends overlay v1.6.6 -->
+<style>
+#somiCommonDock{position:fixed;right:10px;top:46%;z-index:2147482000;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#somiCommonDock button{font-size:12px;border:1px solid #e7b8dc;background:#fff8fe;color:#65325d;border-radius:18px;padding:9px 10px;box-shadow:0 3px 12px #0002;min-height:38px}
+#somiCommonLayer[hidden]{display:none!important}#somiCommonLayer{position:fixed;inset:0;z-index:2147483000;background:#14101ac9;display:grid;place-items:center;padding:15px}
+#somiCommonCard{width:min(94vw,540px);max-height:88dvh;overflow:auto;background:#fffafd;color:#38263c;border-radius:20px;padding:18px;box-shadow:0 12px 35px #0005}
+#somiCommonCard button{border:1px solid #ddb8d8;border-radius:11px;padding:9px;background:#fff;color:#543351;cursor:pointer}
+#somiCommonCard input{font-size:15px;width:100%;padding:10px;border:1px solid #d6b4ce;border-radius:9px;box-sizing:border-box}
+#somiCommonCard .somiFriends{display:flex;gap:10px;justify-content:center;font-size:48px;padding:20px 0;animation:somiBounce .7s ease-out both}
+@keyframes somiBounce{from{transform:translateY(45px) scale(.5);opacity:0}65%{transform:translateY(-12px) scale(1.1)}to{transform:translateY(0) scale(1);opacity:1}}
+.somiAppLine{display:flex;gap:7px;align-items:center;margin:7px 0}.somiAppLine span{flex:1}.somiAppLine input{flex:2;width:30%!important;font-size:12px!important}
+@media(max-width:500px){#somiCommonDock{right:4px;top:40%}#somiCommonDock button{font-size:11px;padding:7px 5px}}
+</style>
+<div id="somiCommonDock"><button type="button" id="somiAppsOpen">🚀 모든 앱</button><button type="button" id="somiFriendsOpen">✨ 짜잔!</button></div>
+<div id="somiCommonLayer" hidden role="dialog" aria-modal="true" aria-label="소미 공통 메뉴"><div id="somiCommonCard"></div></div>
+<script>
+(()=>{'use strict';
+const layer=document.getElementById('somiCommonLayer'),card=document.getElementById('somiCommonCard');
+const appNames=[[1,'미리알림'],[2,'스마트 ID'],[3,'전화번호부'],[4,'가계부'],[5,'차계부'],[8,'스마트메모'],[10,'스마트회화'],[11,'QR 물품관리'],[12,'텍스트 편집기'],[13,'운동코치'],[14,'장바구니'],[15,'은행자산관리'],[16,'스마트 포스트잇'],[20,'통합앱'],[22,'스마트 라디오'],[23,'소미 사진관'],[25,'실시간 번역'],[26,'스마트 안전카메라']];
+const key='sg_somi_universal_app_urls_v1',soundKey='sg_somi_friends_sound_v1';
+let urls={};try{urls=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){};
+function close(){layer.hidden=true;card.replaceChildren()}
+function el(tag,txt,parent){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(parent)parent.append(x);return x}
+function btn(txt,fn,parent){const x=el('button',txt,parent);x.type='button';x.onclick=fn;return x}
+function header(title){card.replaceChildren();const row=el('div','',card);row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';const h=el('strong',title,row);h.style.fontSize='19px';btn('✕ 닫기',close,row);layer.hidden=false}
+function safeURL(v){try{const u=new URL(v,location.href);return ['https:','http:'].includes(u.protocol)?u.href:null}catch(e){return null}}
+function apps(){header('🚀 모든 앱 호출센터');el('p','앱 주소를 한 번 등록하면 다음부터 바로 실행해요. 이 기기에만 저장됩니다.',card).style.fontSize='12px';
+const search=el('input','',card);search.placeholder='앱 번호·이름 검색';const list=el('div','',card);
+function render(){list.replaceChildren();const q=search.value.trim().toLowerCase();for(const [id,name] of appNames.filter(([n,v])=>!q||String(n).includes(q)||v.toLowerCase().includes(q))){const row=el('div','',list);row.className='somiAppLine';el('span',String(id).padStart(2,'0')+' '+name,row);const inp=el('input','',row);inp.value=urls[id]||'';inp.placeholder='https:// 앱 주소';inp.setAttribute('aria-label',name+' 주소');inp.onchange=()=>{const v=inp.value.trim();if(v&&!safeURL(v)){alert('http 또는 https 앱 주소를 입력해줘.');return}if(v)urls[id]=v;else delete urls[id];try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){alert('주소 저장 실패')}};btn('실행',()=>{const address=safeURL(inp.value.trim());if(!address){alert('먼저 이 앱의 실행 주소를 입력해줘.');return}if(inp.value.trim()!==urls[id]){urls[id]=inp.value.trim();try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){}}if(!confirm(name+' 앱으로 이동할까요? 현재 작성 중인 내용은 먼저 저장해 주세요.'))return;location.href=address},row)}}search.oninput=render;render()}
+function chime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();[523.25,659.25,783.99,1046.5].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.21)});setTimeout(()=>ctx.close().catch(()=>{}),1300)}catch(e){}}
+function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div','🩷👩🏻‍🚀 💜👩🏻‍🎤 💙👩🏻‍🔧',card);scene.className='somiFriends';const greeting=el('p','짜잔~~! 오빠야, 소미랑 친구들 왔데이! 💕',card);greeting.style.textAlign='center';const line=el('div','',card);line.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap';const audio=btn(localStorage.getItem(soundKey)==='on'?'🔊 효과음 ON':'🔇 효과음 OFF',()=>{const on=localStorage.getItem(soundKey)!=='on';localStorage.setItem(soundKey,on?'on':'off');audio.textContent=on?'🔊 효과음 ON':'🔇 효과음 OFF';if(on)chime()},line);btn('🎵 뽀로롱!',()=>{if(localStorage.getItem(soundKey)==='on')chime();else alert('효과음을 켜면 귀여운 소리가 나요.')},line);btn('📷 사진 보기',()=>{close();const photo=document.getElementById('sgSomiPhotoBtn')||document.getElementById('sgSomiPhoto');if(photo)photo.click();else alert('기존 사진 메뉴를 이용해 주세요.')},line);el('p','캐릭터는 미리보기 연출입니다. 20번 통합앱의 실제 캐릭터 데이터 공유는 추후 별도 연결이 필요합니다.',card).style.cssText='font-size:12px;color:#765c74;margin-top:18px';if(localStorage.getItem(soundKey)==='on')chime()}
+document.getElementById('somiAppsOpen').onclick=apps;document.getElementById('somiFriendsOpen').onclick=friends;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)close()});
+})();
+</script>
 </body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
@@ -1397,4 +1431,94 @@ body.sg-memo-editing:not(.sg-memo-normal) #paperSurface{width:100%;max-width:100
  window.addEventListener('resize',()=>requestAnimationFrame(refresh));
  requestAnimationFrame(refresh);
 })();</script>
+<style id="sg-somi-photo-v164">
+#sgSomiPhotoButton{position:fixed;right:12px;top:43%;z-index:65;background:#eeb2d2;color:#52233c;border:2px solid #fff;box-shadow:0 4px 15px #8d476b44;border-radius:18px;padding:12px 9px;max-width:100px;font-size:13px;line-height:1.4;cursor:pointer}
+#sgSomiPhotoButton[hidden]{display:none!important}
+#sgSomiPhotoGallery[hidden],#sgSomiPhotoViewer[hidden]{display:none!important}
+#sgSomiPhotoGallery,#sgSomiPhotoViewer{position:fixed;inset:0;z-index:300;background:#18151ceF;color:#fff;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));}
+.sgSomiHead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#231e2a;padding:8px;border-radius:12px;z-index:2;flex-wrap:wrap}
+.sgSomiHead button,#sgSomiPhotoViewer button{background:#f5c5df;color:#4e2940;padding:10px 13px}
+#sgSomiPhotoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:15px 0}
+.sgSomiTile{border:1px solid #84647b;border-radius:12px;overflow:hidden;background:#302633;padding:5px;display:flex;flex-direction:column;gap:5px}
+.sgSomiTile img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;cursor:pointer}
+.sgSomiTile button{font-size:12px;padding:7px}
+#sgSomiPhotoViewer{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#sgSomiPhotoViewer[hidden]{display:none!important}
+#sgSomiViewerImage{width:100%;height:calc(100dvh - 105px);object-fit:contain;min-height:0}
+#sgSomiViewerControls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+@media(max-width:650px), (orientation:portrait){#sgSomiPhotoButton{right:5px;top:auto;bottom:72px;padding:7px;font-size:12px}}
+#sgSomiPlay[aria-pressed="true"]{background:#c4f0d4!important;color:#194a2b!important}
+</style>
+<button id="sgSomiPhotoButton" type="button" hidden>🩷 소미<br>사진</button>
+<section id="sgSomiPhotoGallery" hidden aria-label="소미 사진 선택창" role="dialog" aria-modal="true">
+ <div class="sgSomiHead"><strong>🩷 소미 사진관 · 듀오 가로 감상</strong><div><button type="button" id="sgSomiAdd">＋ 사진 추가</button> <button type="button" id="sgSomiClose">✕ 필기로 복귀</button></div></div>
+ <input id="sgSomiFiles" type="file" accept="image/*" multiple hidden>
+ <p style="font-size:13px">기기에 있는 소미 사진을 추가해 주세요. 사진은 이 앱의 기기 내부 보관함에 저장됩니다. 다른 앱 사진은 자동으로 읽을 수 없어요.</p>
+ <div id="sgSomiPhotoGrid"></div><p id="sgSomiPhotoMessage" aria-live="polite"></p>
+</section>
+<section id="sgSomiPhotoViewer" hidden role="dialog" aria-modal="true" aria-label="소미 사진 전체화면">
+ <img id="sgSomiViewerImage" alt="선택한 소미 사진">
+ <div id="sgSomiViewerControls"><button type="button" id="sgSomiPrev">◀ 이전</button><span id="sgSomiCounter"></span><button type="button" id="sgSomiNext">다음 ▶</button><button type="button" id="sgSomiPlay" aria-pressed="false">🎲 랜덤 재생 (1초)</button><button type="button" id="sgSomiViewerClose">✕ 사진 목록</button></div>
+</section>
+<script id="sg-somi-photo-v164-js">(()=>{
+'use strict';
+const $=id=>document.getElementById(id),btn=$('sgSomiPhotoButton'),gallery=$('sgSomiPhotoGallery'),viewer=$('sgSomiPhotoViewer'),grid=$('sgSomiPhotoGrid'),msg=$('sgSomiPhotoMessage');
+let db,photos=[],index=0,objectUrls=[];
+let slideshowTimer=null,shuffleQueue=[];
+function stopSlideshow(){if(slideshowTimer!==null){clearInterval(slideshowTimer);slideshowTimer=null}const play=$('sgSomiPlay');play.textContent='🎲 랜덤 재생 (1초)';play.setAttribute('aria-pressed','false')}
+function reshuffle(){shuffleQueue=Array.from({length:photos.length},(_,i)=>i).filter(i=>i!==index);for(let i=shuffleQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffleQueue[i],shuffleQueue[j]]=[shuffleQueue[j],shuffleQueue[i]]}}
+function randomNext(){if(!photos.length){stopSlideshow();return}if(photos.length===1){show(0);return}if(!shuffleQueue.length)reshuffle();show(shuffleQueue.pop())}
+function toggleSlideshow(){if(slideshowTimer!==null){stopSlideshow();return}if(!photos.length)return;shuffleQueue=[];randomNext();slideshowTimer=setInterval(()=>{if(!viewer.hidden&&!document.hidden)randomNext()},1000);$('sgSomiPlay').textContent='⏸ 일시정지';$('sgSomiPlay').setAttribute('aria-pressed','true')}
+
+const openDb=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('sg_somi_memo_photos_v164',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+const tx=(mode,action)=>new Promise((resolve,reject)=>{const t=db.transaction('photos',mode),store=t.objectStore('photos'),req=action(store);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+function clearUrls(){objectUrls.forEach(u=>URL.revokeObjectURL(u));objectUrls=[]}
+async function refresh(){stopSlideshow();clearUrls();photos=(await tx('readonly',s=>s.getAll())).sort((a,b)=>a.created-b.created);grid.replaceChildren();msg.textContent=photos.length?'사진을 눌러 전체 화면으로 감상하세요.':'아직 등록한 사진이 없어요. ＋ 사진 추가를 눌러 주세요.';
+photos.forEach((p,i)=>{const tile=document.createElement('div');tile.className='sgSomiTile';const img=document.createElement('img');const u=URL.createObjectURL(p.blob);objectUrls.push(u);img.src=u;img.alt=p.name||'소미 사진';img.onclick=()=>show(i);const name=document.createElement('small');name.textContent=p.name||'소미 사진';const del=document.createElement('button');del.type='button';del.textContent='사진 삭제';del.onclick=async()=>{if(!confirm('이 사진을 삭제할까요?'))return;await tx('readwrite',s=>s.delete(p.id));await refresh()};tile.append(img,name,del);grid.append(tile)})}
+async function openGallery(){try{db=db||await openDb();await refresh();gallery.hidden=false;btn.hidden=true}catch(e){alert('사진 보관함을 열 수 없어요: '+e.message)}}
+function show(i){if(!photos.length)return;index=(i+photos.length)%photos.length;const p=photos[index];const url=objectUrls[index];$('sgSomiViewerImage').src=url;$('sgSomiCounter').textContent=(index+1)+' / '+photos.length;viewer.hidden=false;gallery.hidden=true}
+function closeViewer(){stopSlideshow();viewer.hidden=true;gallery.hidden=false}
+function closeAll(){stopSlideshow();viewer.hidden=true;gallery.hidden=true;btn.hidden=false}
+btn.onclick=openGallery;$('sgSomiClose').onclick=closeAll;$('sgSomiViewerClose').onclick=closeViewer;$('sgSomiPrev').onclick=()=>show(index-1);$('sgSomiNext').onclick=()=>show(index+1);$('sgSomiPlay').onclick=toggleSlideshow;
+$('sgSomiAdd').onclick=()=>$('sgSomiFiles').click();
+$('sgSomiFiles').onchange=async e=>{const files=Array.from(e.target.files||[]);for(const f of files){if(!f.type.startsWith('image/'))continue;try{await tx('readwrite',s=>s.put({id:Date.now()+'_'+Math.random().toString(36).slice(2),name:f.name,blob:f,created:Date.now()}))}catch(err){msg.textContent='일부 사진 저장 실패: '+err.message;break}}e.target.value='';await refresh()};
+let startX=null;viewer.addEventListener('touchstart',e=>{startX=e.touches[0]?.clientX??null},{passive:true});viewer.addEventListener('touchend',e=>{if(startX===null)return;const dx=(e.changedTouches[0]?.clientX??startX)-startX;if(Math.abs(dx)>55)show(index+(dx<0?1:-1));startX=null},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSlideshow()});
+document.addEventListener('keydown',e=>{if(viewer.hidden)return;if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)});
+btn.hidden=false;
+})();</script>
+<!-- SOMI universal launch and friends overlay v1.6.6 -->
+<style>
+#somiCommonDock{position:fixed;right:10px;top:46%;z-index:2147482000;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#somiCommonDock button{font-size:12px;border:1px solid #e7b8dc;background:#fff8fe;color:#65325d;border-radius:18px;padding:9px 10px;box-shadow:0 3px 12px #0002;min-height:38px}
+#somiCommonLayer[hidden]{display:none!important}#somiCommonLayer{position:fixed;inset:0;z-index:2147483000;background:#14101ac9;display:grid;place-items:center;padding:15px}
+#somiCommonCard{width:min(94vw,540px);max-height:88dvh;overflow:auto;background:#fffafd;color:#38263c;border-radius:20px;padding:18px;box-shadow:0 12px 35px #0005}
+#somiCommonCard button{border:1px solid #ddb8d8;border-radius:11px;padding:9px;background:#fff;color:#543351;cursor:pointer}
+#somiCommonCard input{font-size:15px;width:100%;padding:10px;border:1px solid #d6b4ce;border-radius:9px;box-sizing:border-box}
+#somiCommonCard .somiFriends{display:flex;gap:10px;justify-content:center;font-size:48px;padding:20px 0;animation:somiBounce .7s ease-out both}
+@keyframes somiBounce{from{transform:translateY(45px) scale(.5);opacity:0}65%{transform:translateY(-12px) scale(1.1)}to{transform:translateY(0) scale(1);opacity:1}}
+.somiAppLine{display:flex;gap:7px;align-items:center;margin:7px 0}.somiAppLine span{flex:1}.somiAppLine input{flex:2;width:30%!important;font-size:12px!important}
+@media(max-width:500px){#somiCommonDock{right:4px;top:40%}#somiCommonDock button{font-size:11px;padding:7px 5px}}
+</style>
+<div id="somiCommonDock"><button type="button" id="somiAppsOpen">🚀 모든 앱</button><button type="button" id="somiFriendsOpen">✨ 짜잔!</button></div>
+<div id="somiCommonLayer" hidden role="dialog" aria-modal="true" aria-label="소미 공통 메뉴"><div id="somiCommonCard"></div></div>
+<script>
+(()=>{'use strict';
+const layer=document.getElementById('somiCommonLayer'),card=document.getElementById('somiCommonCard');
+const appNames=[[1,'미리알림'],[2,'스마트 ID'],[3,'전화번호부'],[4,'가계부'],[5,'차계부'],[8,'스마트메모'],[10,'스마트회화'],[11,'QR 물품관리'],[12,'텍스트 편집기'],[13,'운동코치'],[14,'장바구니'],[15,'은행자산관리'],[16,'스마트 포스트잇'],[20,'통합앱'],[22,'스마트 라디오'],[23,'소미 사진관'],[25,'실시간 번역'],[26,'스마트 안전카메라']];
+const key='sg_somi_universal_app_urls_v1',soundKey='sg_somi_friends_sound_v1';
+let urls={};try{urls=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){};
+function close(){layer.hidden=true;card.replaceChildren()}
+function el(tag,txt,parent){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(parent)parent.append(x);return x}
+function btn(txt,fn,parent){const x=el('button',txt,parent);x.type='button';x.onclick=fn;return x}
+function header(title){card.replaceChildren();const row=el('div','',card);row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';const h=el('strong',title,row);h.style.fontSize='19px';btn('✕ 닫기',close,row);layer.hidden=false}
+function safeURL(v){try{const u=new URL(v,location.href);return ['https:','http:'].includes(u.protocol)?u.href:null}catch(e){return null}}
+function apps(){header('🚀 모든 앱 호출센터');el('p','앱 주소를 한 번 등록하면 다음부터 바로 실행해요. 이 기기에만 저장됩니다.',card).style.fontSize='12px';
+const search=el('input','',card);search.placeholder='앱 번호·이름 검색';const list=el('div','',card);
+function render(){list.replaceChildren();const q=search.value.trim().toLowerCase();for(const [id,name] of appNames.filter(([n,v])=>!q||String(n).includes(q)||v.toLowerCase().includes(q))){const row=el('div','',list);row.className='somiAppLine';el('span',String(id).padStart(2,'0')+' '+name,row);const inp=el('input','',row);inp.value=urls[id]||'';inp.placeholder='https:// 앱 주소';inp.setAttribute('aria-label',name+' 주소');inp.onchange=()=>{const v=inp.value.trim();if(v&&!safeURL(v)){alert('http 또는 https 앱 주소를 입력해줘.');return}if(v)urls[id]=v;else delete urls[id];try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){alert('주소 저장 실패')}};btn('실행',()=>{const address=safeURL(inp.value.trim());if(!address){alert('먼저 이 앱의 실행 주소를 입력해줘.');return}if(inp.value.trim()!==urls[id]){urls[id]=inp.value.trim();try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){}}if(!confirm(name+' 앱으로 이동할까요? 현재 작성 중인 내용은 먼저 저장해 주세요.'))return;location.href=address},row)}}search.oninput=render;render()}
+function chime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();[523.25,659.25,783.99,1046.5].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.21)});setTimeout(()=>ctx.close().catch(()=>{}),1300)}catch(e){}}
+function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div','🩷👩🏻‍🚀 💜👩🏻‍🎤 💙👩🏻‍🔧',card);scene.className='somiFriends';const greeting=el('p','짜잔~~! 오빠야, 소미랑 친구들 왔데이! 💕',card);greeting.style.textAlign='center';const line=el('div','',card);line.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap';const audio=btn(localStorage.getItem(soundKey)==='on'?'🔊 효과음 ON':'🔇 효과음 OFF',()=>{const on=localStorage.getItem(soundKey)!=='on';localStorage.setItem(soundKey,on?'on':'off');audio.textContent=on?'🔊 효과음 ON':'🔇 효과음 OFF';if(on)chime()},line);btn('🎵 뽀로롱!',()=>{if(localStorage.getItem(soundKey)==='on')chime();else alert('효과음을 켜면 귀여운 소리가 나요.')},line);btn('📷 사진 보기',()=>{close();const photo=document.getElementById('sgSomiPhotoBtn')||document.getElementById('sgSomiPhoto');if(photo)photo.click();else alert('기존 사진 메뉴를 이용해 주세요.')},line);el('p','캐릭터는 미리보기 연출입니다. 20번 통합앱의 실제 캐릭터 데이터 공유는 추후 별도 연결이 필요합니다.',card).style.cssText='font-size:12px;color:#765c74;margin-top:18px';if(localStorage.getItem(soundKey)==='on')chime()}
+document.getElementById('somiAppsOpen').onclick=apps;document.getElementById('somiFriendsOpen').onclick=friends;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)close()});
+})();
+</script>
 </body></html>
