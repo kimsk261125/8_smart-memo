@@ -496,7 +496,8 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  highColor.addEventListener('input',()=>{try{localStorage.setItem('sg_memo_highlight_color',highColor.value)}catch(e){}});
  const zoomBox=document.createElement('span');zoomBox.className='sg-zoom';
  const zoomText=document.createElement('span');zoomText.textContent='100%';
- function setZoom(z){zoom=Math.max(.7,Math.min(2.5,z));surface.style.zoom=String(zoom);zoomText.textContent=Math.round(zoom*100)+'%';requestAnimationFrame(()=>{resizeCanvas();changePaper();redraw()})}
+ function setZoom(z){zoom=Math.max(.7,Math.min(2.5,z));surface.style.zoom=String(zoom);const selector=document.getElementById('sgZoom');if(selector&&Array.from(selector.options).some(o=>Number(o.value)===zoom))selector.value=String(zoom);zoomText.textContent=Math.round(zoom*100)+'%';requestAnimationFrame(()=>{resizeCanvas();changePaper();redraw()})}
+ window.sgMemoZoom=setZoom;
  zoomBox.append(makeBtn('－',()=>setZoom(zoom-.2)),zoomText,makeBtn('＋',()=>setZoom(zoom+.2)),makeBtn('원래 크기',()=>setZoom(1)));
  const menu=document.createElement('div');menu.className='sg-lasso-menu';menu.hidden=true;
  const pasteMenu=document.createElement('div');pasteMenu.id='sgLassoPasteContext';pasteMenu.className='sg-lasso-menu';pasteMenu.hidden=true;pasteMenu.setAttribute('aria-label','붙여넣기 메뉴');pasteMenu.setAttribute('role','group');document.body.append(pasteMenu);
@@ -658,151 +659,6 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  function exportPDF(){try{syncPage();const data=diaryTab==='daily'?pages:(Array.isArray(pages)?pages:[]);const images=[];for(const raw of data){const tmp=document.createElement('canvas');tmp.width=1240;tmp.height=1754;const c=tmp.getContext('2d');c.fillStyle='white';c.fillRect(0,0,tmp.width,tmp.height);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)){for(const st of arr){if(!st.points?.length)continue;c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation=st.erase?'destination-out':'source-over';c.strokeStyle=st.color||'#1769d2';c.lineWidth=(st.size||1.5)*1.5;c.beginPath();st.points.forEach((p,i)=>i?c.lineTo(p[0]*tmp.width,p[1]*tmp.height):c.moveTo(p[0]*tmp.width,p[1]*tmp.height));c.stroke();c.restore()}}}images.push(tmp.toDataURL('image/png'))}if(!images.length){alert('출력할 페이지가 없습니다.');return}const w=window.open('','_blank');if(!w){alert('팝업이 차단됐어요. Safari에서 팝업을 허용한 후 다시 시도해 주세요.');return}w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;break-after:page;object-fit:contain}</style></head><body>'+images.map(src=>'<img src="'+src+'">').join('')+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),450)}catch(e){alert('PDF 출력 오류: '+e.message)}}
 })();
 </script>
-<style id="sg-v163-duo-layout">
-/* Duo landscape: keep every writing control visible, without changing stroke data. */
-html,body{max-width:100%;overflow-x:hidden}
-#editView,#editView .drawpanel,#editView .sg-memo-full-tools,.sg-dock{min-width:0;max-width:100%;box-sizing:border-box}
-body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar,
-body.sg-memo-editing:not(.sg-memo-normal) .sg-dock>.toolbar,
-body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav{
- display:flex!important;flex-wrap:wrap!important;overflow-x:visible!important;overflow-y:visible!important;
- justify-content:flex-start!important;align-content:start;gap:5px!important;max-width:100%;white-space:normal;
-}
-body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar>*,
-body.sg-memo-editing:not(.sg-memo-normal) .sg-dock>.toolbar>*,
-body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav>*{flex:0 0 auto;max-width:100%}
-body.sg-memo-editing:not(.sg-memo-normal) .sg-dock{max-height:min(38dvh,290px);overflow-y:auto;overscroll-behavior:contain}
-body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .toolbar select{width:auto;max-width:145px}
-body.sg-memo-editing:not(.sg-memo-normal) #editView .drawing-heading{flex-wrap:wrap}
-body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-page-select{flex-wrap:wrap;max-width:100%}
-body.sg-memo-editing:not(.sg-memo-normal) #paperSurface{width:100%;max-width:100%;min-width:0}
-@media(orientation:landscape) and (max-height:750px){
- body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools>.toolbar{gap:4px!important}
- body.sg-memo-editing:not(.sg-memo-normal) #editView .sg-memo-full-tools button,
- body.sg-memo-editing:not(.sg-memo-normal) .sg-dock button{font-size:12px;padding:5px 7px}
- body.sg-memo-editing:not(.sg-memo-normal) .sg-dock{max-height:42dvh}
-}
-</style>
-<script id="sg-v163-duo-layout-js">(()=>{
- const dock=document.querySelector('.sg-dock');if(!dock)return;
- function refresh(){if(!document.body.classList.contains('sg-memo-editing'))return;
-  document.getElementById('editView')?.style.setProperty('--sg-memo-dock-height',Math.ceil(dock.getBoundingClientRect().height)+'px');
- }
- if(typeof ResizeObserver==='function')new ResizeObserver(refresh).observe(dock);
- window.addEventListener('resize',()=>requestAnimationFrame(refresh));
- requestAnimationFrame(refresh);
-})();</script>
-<!-- SOMI universal launch and friends overlay v1.6.6 -->
-<style>
-#somiCommonDock{position:fixed;right:10px;top:46%;z-index:2147482000;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
-#somiCommonDock button{font-size:12px;border:1px solid #e7b8dc;background:#fff8fe;color:#65325d;border-radius:18px;padding:9px 10px;box-shadow:0 3px 12px #0002;min-height:38px}
-#somiCommonLayer[hidden]{display:none!important}#somiCommonLayer{position:fixed;inset:0;z-index:2147483000;background:#14101ac9;display:grid;place-items:center;padding:15px}
-#somiCommonCard{width:min(94vw,540px);max-height:88dvh;overflow:auto;background:#fffafd;color:#38263c;border-radius:20px;padding:18px;box-shadow:0 12px 35px #0005}
-#somiCommonCard button{border:1px solid #ddb8d8;border-radius:11px;padding:9px;background:#fff;color:#543351;cursor:pointer}
-#somiCommonCard input{font-size:15px;width:100%;padding:10px;border:1px solid #d6b4ce;border-radius:9px;box-sizing:border-box}
-#somiCommonCard .somiFriends{display:flex;gap:10px;justify-content:center;font-size:48px;padding:20px 0;animation:somiBounce .7s ease-out both}
-@keyframes somiBounce{from{transform:translateY(45px) scale(.5);opacity:0}65%{transform:translateY(-12px) scale(1.1)}to{transform:translateY(0) scale(1);opacity:1}}
-.somiAppLine{display:flex;gap:7px;align-items:center;margin:7px 0}.somiAppLine span{flex:1}.somiAppLine input{flex:2;width:30%!important;font-size:12px!important}
-@media(max-width:500px){#somiCommonDock{right:4px;top:40%}#somiCommonDock button{font-size:11px;padding:7px 5px}}
-</style>
-<div id="somiCommonDock"><button type="button" id="somiAppsOpen">🚀 모든 앱</button><button type="button" id="somiFriendsOpen">✨ 짜잔!</button></div>
-<div id="somiCommonLayer" hidden role="dialog" aria-modal="true" aria-label="소미 공통 메뉴"><div id="somiCommonCard"></div></div>
-<script>
-(()=>{'use strict';
-const layer=document.getElementById('somiCommonLayer'),card=document.getElementById('somiCommonCard');
-const appNames=[[1,'미리알림'],[2,'스마트 ID'],[3,'전화번호부'],[4,'가계부'],[5,'차계부'],[8,'스마트메모'],[10,'스마트회화'],[11,'QR 물품관리'],[12,'텍스트 편집기'],[13,'운동코치'],[14,'장바구니'],[15,'은행자산관리'],[16,'스마트 포스트잇'],[20,'통합앱'],[22,'스마트 라디오'],[23,'소미 사진관'],[25,'실시간 번역'],[26,'스마트 안전카메라']];
-const key='sg_somi_universal_app_urls_v1',soundKey='sg_somi_friends_sound_v1';
-let urls={};try{urls=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){};
-function close(){layer.hidden=true;card.replaceChildren()}
-function el(tag,txt,parent){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(parent)parent.append(x);return x}
-function btn(txt,fn,parent){const x=el('button',txt,parent);x.type='button';x.onclick=fn;return x}
-function header(title){card.replaceChildren();const row=el('div','',card);row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';const h=el('strong',title,row);h.style.fontSize='19px';btn('✕ 닫기',close,row);layer.hidden=false}
-function safeURL(v){try{const u=new URL(v,location.href);return ['https:','http:'].includes(u.protocol)?u.href:null}catch(e){return null}}
-function apps(){header('🚀 모든 앱 호출센터');el('p','앱 주소를 한 번 등록하면 다음부터 바로 실행해요. 이 기기에만 저장됩니다.',card).style.fontSize='12px';
-const search=el('input','',card);search.placeholder='앱 번호·이름 검색';const list=el('div','',card);
-function render(){list.replaceChildren();const q=search.value.trim().toLowerCase();for(const [id,name] of appNames.filter(([n,v])=>!q||String(n).includes(q)||v.toLowerCase().includes(q))){const row=el('div','',list);row.className='somiAppLine';el('span',String(id).padStart(2,'0')+' '+name,row);const inp=el('input','',row);inp.value=urls[id]||'';inp.placeholder='https:// 앱 주소';inp.setAttribute('aria-label',name+' 주소');inp.onchange=()=>{const v=inp.value.trim();if(v&&!safeURL(v)){alert('http 또는 https 앱 주소를 입력해줘.');return}if(v)urls[id]=v;else delete urls[id];try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){alert('주소 저장 실패')}};btn('실행',()=>{const address=safeURL(inp.value.trim());if(!address){alert('먼저 이 앱의 실행 주소를 입력해줘.');return}if(inp.value.trim()!==urls[id]){urls[id]=inp.value.trim();try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){}}if(!confirm(name+' 앱으로 이동할까요? 현재 작성 중인 내용은 먼저 저장해 주세요.'))return;location.href=address},row)}}search.oninput=render;render()}
-function chime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();[523.25,659.25,783.99,1046.5].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.21)});setTimeout(()=>ctx.close().catch(()=>{}),1300)}catch(e){}}
-function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div','🩷👩🏻‍🚀 💜👩🏻‍🎤 💙👩🏻‍🔧',card);scene.className='somiFriends';const greeting=el('p','짜잔~~! 오빠야, 소미랑 친구들 왔데이! 💕',card);greeting.style.textAlign='center';const line=el('div','',card);line.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap';const audio=btn(localStorage.getItem(soundKey)==='on'?'🔊 효과음 ON':'🔇 효과음 OFF',()=>{const on=localStorage.getItem(soundKey)!=='on';localStorage.setItem(soundKey,on?'on':'off');audio.textContent=on?'🔊 효과음 ON':'🔇 효과음 OFF';if(on)chime()},line);btn('🎵 뽀로롱!',()=>{if(localStorage.getItem(soundKey)==='on')chime();else alert('효과음을 켜면 귀여운 소리가 나요.')},line);btn('📷 사진 보기',()=>{close();const photo=document.getElementById('sgSomiPhotoBtn')||document.getElementById('sgSomiPhoto');if(photo)photo.click();else alert('기존 사진 메뉴를 이용해 주세요.')},line);el('p','캐릭터는 미리보기 연출입니다. 20번 통합앱의 실제 캐릭터 데이터 공유는 추후 별도 연결이 필요합니다.',card).style.cssText='font-size:12px;color:#765c74;margin-top:18px';if(localStorage.getItem(soundKey)==='on')chime()}
-document.getElementById('somiAppsOpen').onclick=apps;document.getElementById('somiFriendsOpen').onclick=friends;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)close()});
-})();
-</script>
-<style id="sg-v167-focus">
-/* v1.6.7: preserve stroke engine and local-storage keys. */
-#diaryPane{min-height:0!important;padding-bottom:8px!important}
-#diaryPane .cover{min-height:0!important;max-width:800px!important;justify-content:flex-start!important;padding:clamp(9px,2vh,18px)!important;margin:4px auto!important;gap:2px}
-#diaryPane .cover h2{margin:2px 0 5px!important;font-size:clamp(16px,2.5vw,22px)}
-#diaryPane .cover label{margin-top:3px!important;font-size:13px}
-#diaryPane .cover input{padding:6px 9px!important;min-height:31px}
-#somiSignatureBox{margin:5px auto 0!important;padding:5px 8px!important;max-width:620px!important}
-#somiSignatureBox .hint{margin:2px 0!important;font-size:11px}
-#somiSignatureCanvas{aspect-ratio:496/125!important;max-height:clamp(65px,19vh,125px)}
-#somiSignatureBox .signature-actions{margin-top:2px!important}
-#diaryPane .cover button{padding:6px 10px;font-size:12px}
-body.sg-focus #diaryNav{display:none!important}
-body.sg-focus header{display:none!important}
-body.sg-focus #diaryBottom{display:none!important}
-body.sg-focus #diaryPane{padding:2px 5px!important;min-height:0!important}
-body.sg-focus main{padding:2px 5px 8px!important}
-body.sg-focus #editView:not(.hidden){min-height:0!important;padding-bottom:6px!important;gap:2px!important}
-body.sg-focus #editView .sg-memo-meta,body.sg-focus #editView>#category,body.sg-focus #editView>#content,body.sg-focus #editView>.extras,body.sg-focus #editView>.toolbar,body.sg-focus #editView>#status,body.sg-focus #editView .sg-memo-full-tools,body.sg-focus #editView .sg-memo-normal-tools,body.sg-focus .sg-dock,body.sg-focus #editView .drawing-heading button{display:none!important}
-body.sg-focus #editView .drawpanel{padding:3px!important;margin:0!important}
-body.sg-focus #editView .drawing-heading{min-height:23px!important}
-body.sg-focus #editView .drawing-heading strong{font-size:12px}
-body.sg-focus #paperSurface{margin:0!important;max-width:none!important;min-height:0!important;width:100%!important}
-body.sg-focus #drawing{min-height:0!important}
-body.sg-focus #editView .sg-memo-normal-footer{display:none!important}
-body.sg-focus #diaryPane .sg-daily-title-row{padding:0 4px!important;margin:0!important}
-body.sg-focus #diaryPane .sg-daily-title-row h2{font-size:13px!important;margin:1px!important}
-body.sg-focus #diaryPane>.diaryActions{display:none!important}
-#sgFocusToggle{position:fixed;top:calc(6px + env(safe-area-inset-top));right:7px;z-index:110;background:#f3d5e6;border:1px solid #d694b6;border-radius:20px;padding:6px 9px;font-size:12px;box-shadow:0 2px 9px #0002}
-#sgFocusPanel{position:fixed;top:calc(42px + env(safe-area-inset-top));right:6px;z-index:109;background:#fff8fd;border:1px solid #dbafc5;border-radius:13px;padding:8px;max-width:min(340px,94vw);max-height:75dvh;overflow:auto;box-shadow:0 5px 24px #0003}
-#sgFocusPanel[hidden]{display:none!important}
-#sgFocusPanel button{margin:3px;padding:7px;font-size:12px}
-#sgFairy{position:fixed;right:7px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:108;border-radius:50%;width:40px;height:40px;padding:0;background:#fbe4f1;border:1px solid #db9ac0;box-shadow:0 2px 8px #0002;font-size:24px;transition:transform .25s ease;pointer-events:auto}
-#sgFairy:focus-visible,#sgFocusToggle:focus-visible{outline:3px solid #a24484}
-body.sg-focus #sgSomiPhotoButton,body.sg-focus #somiAppsOpen,body.sg-focus #somiFriendsOpen{display:none!important}
-#sgPaperScroll{width:100%;overflow:auto;overscroll-behavior:contain;touch-action:none}
-#sgPaperScroll #paperSurface{transform:none!important}
-#sgPaperScroll #paperSurface #drawing{width:100%!important}
-@media(prefers-reduced-motion:reduce){#sgFairy{transition:none!important}}
-</style>
-<button id="sgFocusToggle" type="button" aria-expanded="false">☰ 메뉴</button>
-<div id="sgFocusPanel" hidden role="region" aria-label="소미 빠른 메뉴">
- <div><strong>🧚‍♀️ 소미의 메뉴</strong></div>
- <button id="sgFocusMode" type="button">✍️ 집중 모드</button>
- <button id="sgFocusTools" type="button">🖊️ 필기 도구</button>
- <button id="sgFocusMeta" type="button">🪩 제목·개인</button>
- <button id="sgFocusPhoto" type="button">📸 소미 사진</button>
- <button id="sgFocusFriends" type="button">✨ 친구들</button>
- <button id="sgFocusBackup" type="button">📦 백업</button>
- <div style="display:flex;align-items:center;gap:7px;margin-top:4px"><label for="sgZoom">종이·글씨 확대</label><select id="sgZoom" style="width:auto;padding:5px"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div>
- <p style="font-size:11px;margin:5px 0;color:#85657b">손가락 드래그: 화면 이동 · 펜슬: 필기</p>
-</div>
-<button id="sgFairy" type="button" aria-label="팅커벨 소미 사진 보기" title="소미를 누르면 사진관이 열려요">🧚‍♀️</button>
-<script id="sg-v167-focus-js">(()=>{'use strict';
-const $=id=>document.getElementById(id),body=document.body,menu=$('sgFocusPanel'),toggle=$('sgFocusToggle'),fairy=$('sgFairy');
-const paper=$('paperSurface'),canvas=$('drawing');if(!paper||!canvas)return;
-const scroller=document.createElement('div');scroller.id='sgPaperScroll';paper.parentNode.insertBefore(scroller,paper);scroller.append(paper);
-let zoom=1;function setZoom(value){zoom=Number(value)||1;paper.style.width=(zoom*100)+'%';paper.style.maxWidth='none';paper.style.minWidth=(zoom*100)+'%';paper.style.backgroundSize='';if(typeof changePaper==='function')changePaper();const type=$('paperType')?.value,gap=Number($('paperSpacing')?.value)||30;if(type==='line')paper.style.backgroundSize='100% '+(gap*zoom)+'px';if(type==='grid')paper.style.backgroundSize=(gap*zoom)+'px '+(gap*zoom)+'px';}
-$('sgZoom').onchange=e=>setZoom(e.target.value);
-function openMenu(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));}
-toggle.onclick=()=>openMenu(menu.hidden);
-function focus(on){body.classList.toggle('sg-focus',on);$('sgFocusMode').textContent=on?'↩️ 일반 화면':'✍️ 집중 모드';requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas()})}
-$('sgFocusMode').onclick=()=>{focus(!body.classList.contains('sg-focus'));openMenu(false)};
-$('sgFocusTools').onclick=()=>{focus(false);openMenu(false);const t=$('penTool');t?.scrollIntoView({block:'nearest',behavior:'smooth'})};
-$('sgFocusMeta').onclick=()=>{focus(false);openMenu(false);const t=$('title');t?.scrollIntoView({block:'center',behavior:'smooth'});t?.focus({preventScroll:true})};
-function showPhotos(){openMenu(false);const b=$('sgSomiPhotoButton');if(b){b.click();return}alert('소미 사진관은 사진을 먼저 등록해야 사용할 수 있어요.')}
-$('sgFocusPhoto').onclick=showPhotos;fairy.onclick=showPhotos;
-$('sgFocusFriends').onclick=()=>{openMenu(false);const b=$('somiFriendsOpen');if(b)b.click();else alert('소미 친구들은 준비 중이에요.')};
-$('sgFocusBackup').onclick=()=>{openMenu(false);if(typeof diaryBackup==='function')diaryBackup()};
-let touch=null;
-scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target!==canvas)return;const mode=$('inputMode')?.value;if(mode==='both')return;touch={id:e.pointerId,x:e.clientX,y:e.clientY,l:scroller.scrollLeft,t:window.scrollY};try{scroller.setPointerCapture(e.pointerId)}catch(_){}});
-scroller.addEventListener('pointermove',e=>{if(!touch||touch.id!==e.pointerId)return;e.preventDefault();scroller.scrollLeft=touch.l+(touch.x-e.clientX);window.scrollTo(window.scrollX,touch.t+(touch.y-e.clientY))},{passive:false});
-for(const name of ['pointerup','pointercancel','lostpointercapture'])scroller.addEventListener(name,e=>{if(touch?.id===e.pointerId)touch=null});
-// Only follow pointer movement on-screen, never read the user's physical hand position.
-let last=0;document.addEventListener('pointermove',e=>{if(e.pointerType!=='pen'&&e.pointerType!=='touch')return;if(!body.classList.contains('sg-focus'))return;const now=performance.now();if(now-last<100)return;last=now;const r=fairy.getBoundingClientRect();const x=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX+35)),y=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY+35));fairy.style.left=x+'px';fairy.style.top=y+'px';fairy.style.right='auto';fairy.style.bottom='auto';},{passive:true});
-// Keep existing menu and photo behavior; focus is opt-in to protect established workflows.
-})();</script>
 </body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
@@ -1179,7 +1035,7 @@ body.writing-mode #paperSurface{min-height:0!important}
  diaryBackup=function(){
   if(diaryTab==='daily'&&!verifiedCapture())return;
   try{
-   const stored=JSON.parse(localStorage.getItem(key)||'null');
+   const stored=JSON.parse(localStorage.getItem(key)||'null')||diary;
    if(!stored||!stored.days)throw Error('저장된 일일 기록을 읽지 못했습니다.');
    for(const [date,d] of Object.entries(stored.days))if(!validateDay(d))throw Error(date+' 필기 데이터가 손상되어 백업을 중단했습니다.');
    const payload={app:'sg-smart-diary',version:3,diary:stored,memos,...window.sgMemoSignatureBackup(),exportedAt:new Date().toISOString()};
@@ -1382,9 +1238,9 @@ body[data-sg-memo-tab="memo"].sg-memo-editing #editView>.extras{display:block}
  const h=document.querySelector('header'),sub=h.querySelector('.sub'),line=document.createElement('div');
  line.className='sg-memo-header';line.append(h.querySelector('h1'));
  const log=document.createElement('div');log.id='sgMemoVersionLog';log.hidden=true;
- const v=button('v1.6.3',()=>{log.hidden=!log.hidden;v.setAttribute('aria-expanded',String(!log.hidden))});v.id='sgMemoVersion';v.setAttribute('aria-expanded','false');v.setAttribute('aria-controls',log.id);
+ const v=button('v1.6.9',()=>{log.hidden=!log.hidden;v.setAttribute('aria-expanded',String(!log.hidden))});v.id='sgMemoVersion';v.setAttribute('aria-expanded','false');v.setAttribute('aria-controls',log.id);
  line.append(v);h.prepend(line);sub.hidden=true;h.append(log);
- for(const [version,summary] of [['1.6.2','2026-12-13 · 전체화면 펜 도구를 위로 이동 · 복사 후 탭으로 붙여넣기'],['1.6.1','2026-12-13 · 표지 서명 복구, 일일 플랜 앞뒤 이동, 자유곡선 및 선택 메뉴'],['1.6.0','2026-12-13 · 일반 화면의 손글씨 표시와 제목·사진 위치, 필기 도구·플래너 메뉴 한 줄 정리'],['1.5.9','자유형 올가미, 선택 이동, 위치 지정 붙여넣기, 안전 백업']]){
+ for(const [version,summary] of [['1.6.9','2026-12-14 · 중복 HTML 제거 · 팅커벨 메뉴 · 확대 통합 · 백업 보완'],['1.6.2','2026-12-13 · 전체화면 펜 도구를 위로 이동 · 복사 후 탭으로 붙여넣기'],['1.6.1','2026-12-13 · 표지 서명 복구, 일일 플랜 앞뒤 이동, 자유곡선 및 선택 메뉴'],['1.6.0','2026-12-13 · 일반 화면의 손글씨 표시와 제목·사진 위치, 필기 도구·플래너 메뉴 한 줄 정리'],['1.5.9','자유형 올가미, 선택 이동, 위치 지정 붙여넣기, 안전 백업']]){
   const p=document.createElement('p');p.textContent='v'+version+' · '+summary;const t=document.createElement('textarea'),key='sg_memo_ver_note_'+version;
   t.rows=1;t.placeholder='이 버전 테스트 메모';t.setAttribute('aria-label','v'+version+' 테스트 메모');
   try{t.value=localStorage.getItem(key)||''}catch(_){}
@@ -1596,7 +1452,7 @@ function apps(){header('🚀 모든 앱 호출센터');el('p','앱 주소를 한
 const search=el('input','',card);search.placeholder='앱 번호·이름 검색';const list=el('div','',card);
 function render(){list.replaceChildren();const q=search.value.trim().toLowerCase();for(const [id,name] of appNames.filter(([n,v])=>!q||String(n).includes(q)||v.toLowerCase().includes(q))){const row=el('div','',list);row.className='somiAppLine';el('span',String(id).padStart(2,'0')+' '+name,row);const inp=el('input','',row);inp.value=urls[id]||'';inp.placeholder='https:// 앱 주소';inp.setAttribute('aria-label',name+' 주소');inp.onchange=()=>{const v=inp.value.trim();if(v&&!safeURL(v)){alert('http 또는 https 앱 주소를 입력해줘.');return}if(v)urls[id]=v;else delete urls[id];try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){alert('주소 저장 실패')}};btn('실행',()=>{const address=safeURL(inp.value.trim());if(!address){alert('먼저 이 앱의 실행 주소를 입력해줘.');return}if(inp.value.trim()!==urls[id]){urls[id]=inp.value.trim();try{localStorage.setItem(key,JSON.stringify(urls))}catch(e){}}if(!confirm(name+' 앱으로 이동할까요? 현재 작성 중인 내용은 먼저 저장해 주세요.'))return;location.href=address},row)}}search.oninput=render;render()}
 function chime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();[523.25,659.25,783.99,1046.5].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.21)});setTimeout(()=>ctx.close().catch(()=>{}),1300)}catch(e){}}
-function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div','🩷👩🏻‍🚀 💜👩🏻‍🎤 💙👩🏻‍🔧',card);scene.className='somiFriends';const greeting=el('p','짜잔~~! 오빠야, 소미랑 친구들 왔데이! 💕',card);greeting.style.textAlign='center';const line=el('div','',card);line.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap';const audio=btn(localStorage.getItem(soundKey)==='on'?'🔊 효과음 ON':'🔇 효과음 OFF',()=>{const on=localStorage.getItem(soundKey)!=='on';localStorage.setItem(soundKey,on?'on':'off');audio.textContent=on?'🔊 효과음 ON':'🔇 효과음 OFF';if(on)chime()},line);btn('🎵 뽀로롱!',()=>{if(localStorage.getItem(soundKey)==='on')chime();else alert('효과음을 켜면 귀여운 소리가 나요.')},line);btn('📷 사진 보기',()=>{close();const photo=document.getElementById('sgSomiPhotoBtn')||document.getElementById('sgSomiPhoto');if(photo)photo.click();else alert('기존 사진 메뉴를 이용해 주세요.')},line);el('p','캐릭터는 미리보기 연출입니다. 20번 통합앱의 실제 캐릭터 데이터 공유는 추후 별도 연결이 필요합니다.',card).style.cssText='font-size:12px;color:#765c74;margin-top:18px';if(localStorage.getItem(soundKey)==='on')chime()}
+function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div','🩷👩🏻‍🚀 💜👩🏻‍🎤 💙👩🏻‍🔧',card);scene.className='somiFriends';const greeting=el('p','짜잔~~! 오빠야, 소미랑 친구들 왔데이! 💕',card);greeting.style.textAlign='center';const line=el('div','',card);line.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap';const audio=btn(localStorage.getItem(soundKey)==='on'?'🔊 효과음 ON':'🔇 효과음 OFF',()=>{const on=localStorage.getItem(soundKey)!=='on';localStorage.setItem(soundKey,on?'on':'off');audio.textContent=on?'🔊 효과음 ON':'🔇 효과음 OFF';if(on)chime()},line);btn('🎵 뽀로롱!',()=>{if(localStorage.getItem(soundKey)==='on')chime();else alert('효과음을 켜면 귀여운 소리가 나요.')},line);btn('📷 사진 보기',()=>{close();const photo=document.getElementById('sgSomiPhotoButton');if(photo)photo.click();else alert('기존 사진 메뉴를 이용해 주세요.')},line);el('p','캐릭터는 미리보기 연출입니다. 20번 통합앱의 실제 캐릭터 데이터 공유는 추후 별도 연결이 필요합니다.',card).style.cssText='font-size:12px;color:#765c74;margin-top:18px';if(localStorage.getItem(soundKey)==='on')chime()}
 document.getElementById('somiAppsOpen').onclick=apps;document.getElementById('somiFriendsOpen').onclick=friends;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)close()});
 })();
 </script>
@@ -1657,7 +1513,7 @@ body.sg-focus #sgSomiPhotoButton,body.sg-focus #somiAppsOpen,body.sg-focus #somi
 const $=id=>document.getElementById(id),body=document.body,menu=$('sgFocusPanel'),toggle=$('sgFocusToggle'),fairy=$('sgFairy');
 const paper=$('paperSurface'),canvas=$('drawing');if(!paper||!canvas)return;
 const scroller=document.createElement('div');scroller.id='sgPaperScroll';paper.parentNode.insertBefore(scroller,paper);scroller.append(paper);
-let zoom=1;function setZoom(value){zoom=Number(value)||1;paper.style.width=(zoom*100)+'%';paper.style.maxWidth='none';paper.style.minWidth=(zoom*100)+'%';paper.style.backgroundSize='';if(typeof changePaper==='function')changePaper();const type=$('paperType')?.value,gap=Number($('paperSpacing')?.value)||30;if(type==='line')paper.style.backgroundSize='100% '+(gap*zoom)+'px';if(type==='grid')paper.style.backgroundSize=(gap*zoom)+'px '+(gap*zoom)+'px';}
+function setZoom(value){window.sgMemoZoom(Number(value)||1);}
 $('sgZoom').onchange=e=>setZoom(e.target.value);
 function openMenu(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));}
 toggle.onclick=()=>openMenu(menu.hidden);
@@ -1666,7 +1522,7 @@ $('sgFocusMode').onclick=()=>{focus(!body.classList.contains('sg-focus'));openMe
 $('sgFocusTools').onclick=()=>{focus(false);openMenu(false);const t=$('penTool');t?.scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('sgFocusMeta').onclick=()=>{focus(false);openMenu(false);const t=$('title');t?.scrollIntoView({block:'center',behavior:'smooth'});t?.focus({preventScroll:true})};
 function showPhotos(){openMenu(false);const b=$('sgSomiPhotoButton');if(b){b.click();return}alert('소미 사진관은 사진을 먼저 등록해야 사용할 수 있어요.')}
-$('sgFocusPhoto').onclick=showPhotos;fairy.onclick=showPhotos;
+$('sgFocusPhoto').onclick=showPhotos;fairy.onclick=()=>{const panel=$('sgFairyPop');panel.hidden=!panel.hidden;fairy.setAttribute('aria-expanded',String(!panel.hidden));};
 $('sgFocusFriends').onclick=()=>{openMenu(false);const b=$('somiFriendsOpen');if(b)b.click();else alert('소미 친구들은 준비 중이에요.')};
 $('sgFocusBackup').onclick=()=>{openMenu(false);if(typeof diaryBackup==='function')diaryBackup()};
 let touch=null;
@@ -1674,7 +1530,11 @@ scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target
 scroller.addEventListener('pointermove',e=>{if(!touch||touch.id!==e.pointerId)return;e.preventDefault();scroller.scrollLeft=touch.l+(touch.x-e.clientX);window.scrollTo(window.scrollX,touch.t+(touch.y-e.clientY))},{passive:false});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])scroller.addEventListener(name,e=>{if(touch?.id===e.pointerId)touch=null});
 // Only follow pointer movement on-screen, never read the user's physical hand position.
-let last=0;document.addEventListener('pointermove',e=>{if(e.pointerType!=='pen'&&e.pointerType!=='touch')return;if(!body.classList.contains('sg-focus'))return;const now=performance.now();if(now-last<100)return;last=now;const r=fairy.getBoundingClientRect();const x=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX+35)),y=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY+35));fairy.style.left=x+'px';fairy.style.top=y+'px';fairy.style.right='auto';fairy.style.bottom='auto';},{passive:true});
+
 // Keep existing menu and photo behavior; focus is opt-in to protect established workflows.
 })();</script>
+<style>
+#sgFairyPop[hidden]{display:none!important}#sgFairyPop{position:fixed;right:8px;bottom:65px;z-index:2147482100;background:#fff8fd;border:1px solid #dfb3cc;border-radius:16px;padding:10px;text-align:center;box-shadow:0 4px 18px #0003;max-width:150px}#sgFairyPop button{display:block;width:100%;margin-top:5px;font-size:12px;padding:7px}#sgFairy{z-index:2147482101;right:8px;bottom:12px}#somiCommonDock{top:auto;bottom:125px}#sgSomiPhotoButton{top:auto;bottom:220px;z-index:100}#sgFairyPop .fairyBig{font-size:45px;animation:somiBounce .6s ease-out}#sgPaperScroll{overflow:auto!important} @media(orientation:landscape) and (min-width:650px){body.sg-memo-editing main{padding-right:112px!important}body.sg-focus main{padding-right:112px!important}}
+</style><aside id="sgFairyPop" hidden><div class="fairyBig">🧚‍♀️</div><small>짜잔! 소미 등장 💕</small><button type="button" onclick="document.getElementById('sgFairyPop').hidden=true;document.getElementById('sgSomiPhotoButton').click()">📷 사진 보기</button><button type="button" onclick="document.getElementById('sgFairyPop').hidden=true;document.getElementById('somiFriendsOpen').click()">✨ 친구들</button><button type="button" onclick="document.getElementById('sgFairyPop').hidden=true">닫기</button></aside>
+<script>document.querySelector('header .sub').textContent='v1.6.9 · 팅커벨 · 안전 백업 · 종이 확대';</script>
 </body></html>
