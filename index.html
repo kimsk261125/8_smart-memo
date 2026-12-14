@@ -655,7 +655,9 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&initialDistance){const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(initialZoom*dist/initialDistance)}},{passive:true});
  surface.addEventListener('touchend',e=>{if(e.touches.length<2)initialDistance=0},{passive:true});
  // Print all handwritten pages as A4; iOS print sheet can save the result to Files as PDF.
- function exportPDF(){try{syncPage();const data=diaryTab==='daily'?pages:(Array.isArray(pages)?pages:[]);const images=[];for(const raw of data){const tmp=document.createElement('canvas');tmp.width=1240;tmp.height=1754;const c=tmp.getContext('2d');c.fillStyle='white';c.fillRect(0,0,tmp.width,tmp.height);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)){for(const st of arr){if(!st.points?.length)continue;c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation=st.erase?'destination-out':'source-over';c.strokeStyle=st.color||'#1769d2';c.lineWidth=(st.size||1.5)*1.5;c.beginPath();st.points.forEach((p,i)=>i?c.lineTo(p[0]*tmp.width,p[1]*tmp.height):c.moveTo(p[0]*tmp.width,p[1]*tmp.height));c.stroke();c.restore()}}}images.push(tmp.toDataURL('image/png'))}if(!images.length){alert('출력할 페이지가 없습니다.');return}const w=window.open('','_blank');if(!w){alert('팝업이 차단됐어요. Safari에서 팝업을 허용한 후 다시 시도해 주세요.');return}w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;break-after:page;object-fit:contain}</style></head><body>'+images.map(src=>'<img src="'+src+'">').join('')+'
+ function exportPDF(){try{syncPage();const data=diaryTab==='daily'?pages:(Array.isArray(pages)?pages:[]);const images=[];for(const raw of data){const tmp=document.createElement('canvas');tmp.width=1240;tmp.height=1754;const c=tmp.getContext('2d');c.fillStyle='white';c.fillRect(0,0,tmp.width,tmp.height);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)){for(const st of arr){if(!st.points?.length)continue;c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation=st.erase?'destination-out':'source-over';c.strokeStyle=st.color||'#1769d2';c.lineWidth=(st.size||1.5)*1.5;c.beginPath();st.points.forEach((p,i)=>i?c.lineTo(p[0]*tmp.width,p[1]*tmp.height):c.moveTo(p[0]*tmp.width,p[1]*tmp.height));c.stroke();c.restore()}}}images.push(tmp.toDataURL('image/png'))}if(!images.length){alert('출력할 페이지가 없습니다.');return}const w=window.open('','_blank');if(!w){alert('팝업이 차단됐어요. Safari에서 팝업을 허용한 후 다시 시도해 주세요.');return}w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;break-after:page;object-fit:contain}</style></head><body>'+images.map(src=>'<img src="'+src+'">').join('')+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),450)}catch(e){alert('PDF 출력 오류: '+e.message)}}
+})();
+</script>
 <style id="sg-v163-duo-layout">
 /* Duo landscape: keep every writing control visible, without changing stroke data. */
 html,body{max-width:100%;overflow-x:hidden}
@@ -724,6 +726,83 @@ function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div
 document.getElementById('somiAppsOpen').onclick=apps;document.getElementById('somiFriendsOpen').onclick=friends;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)close()});
 })();
 </script>
+<style id="sg-v167-focus">
+/* v1.6.7: preserve stroke engine and local-storage keys. */
+#diaryPane{min-height:0!important;padding-bottom:8px!important}
+#diaryPane .cover{min-height:0!important;max-width:800px!important;justify-content:flex-start!important;padding:clamp(9px,2vh,18px)!important;margin:4px auto!important;gap:2px}
+#diaryPane .cover h2{margin:2px 0 5px!important;font-size:clamp(16px,2.5vw,22px)}
+#diaryPane .cover label{margin-top:3px!important;font-size:13px}
+#diaryPane .cover input{padding:6px 9px!important;min-height:31px}
+#somiSignatureBox{margin:5px auto 0!important;padding:5px 8px!important;max-width:620px!important}
+#somiSignatureBox .hint{margin:2px 0!important;font-size:11px}
+#somiSignatureCanvas{aspect-ratio:496/125!important;max-height:clamp(65px,19vh,125px)}
+#somiSignatureBox .signature-actions{margin-top:2px!important}
+#diaryPane .cover button{padding:6px 10px;font-size:12px}
+body.sg-focus #diaryNav{display:none!important}
+body.sg-focus header{display:none!important}
+body.sg-focus #diaryBottom{display:none!important}
+body.sg-focus #diaryPane{padding:2px 5px!important;min-height:0!important}
+body.sg-focus main{padding:2px 5px 8px!important}
+body.sg-focus #editView:not(.hidden){min-height:0!important;padding-bottom:6px!important;gap:2px!important}
+body.sg-focus #editView .sg-memo-meta,body.sg-focus #editView>#category,body.sg-focus #editView>#content,body.sg-focus #editView>.extras,body.sg-focus #editView>.toolbar,body.sg-focus #editView>#status,body.sg-focus #editView .sg-memo-full-tools,body.sg-focus #editView .sg-memo-normal-tools,body.sg-focus .sg-dock,body.sg-focus #editView .drawing-heading button{display:none!important}
+body.sg-focus #editView .drawpanel{padding:3px!important;margin:0!important}
+body.sg-focus #editView .drawing-heading{min-height:23px!important}
+body.sg-focus #editView .drawing-heading strong{font-size:12px}
+body.sg-focus #paperSurface{margin:0!important;max-width:none!important;min-height:0!important;width:100%!important}
+body.sg-focus #drawing{min-height:0!important}
+body.sg-focus #editView .sg-memo-normal-footer{display:none!important}
+body.sg-focus #diaryPane .sg-daily-title-row{padding:0 4px!important;margin:0!important}
+body.sg-focus #diaryPane .sg-daily-title-row h2{font-size:13px!important;margin:1px!important}
+body.sg-focus #diaryPane>.diaryActions{display:none!important}
+#sgFocusToggle{position:fixed;top:calc(6px + env(safe-area-inset-top));right:7px;z-index:110;background:#f3d5e6;border:1px solid #d694b6;border-radius:20px;padding:6px 9px;font-size:12px;box-shadow:0 2px 9px #0002}
+#sgFocusPanel{position:fixed;top:calc(42px + env(safe-area-inset-top));right:6px;z-index:109;background:#fff8fd;border:1px solid #dbafc5;border-radius:13px;padding:8px;max-width:min(340px,94vw);max-height:75dvh;overflow:auto;box-shadow:0 5px 24px #0003}
+#sgFocusPanel[hidden]{display:none!important}
+#sgFocusPanel button{margin:3px;padding:7px;font-size:12px}
+#sgFairy{position:fixed;right:7px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:108;border-radius:50%;width:40px;height:40px;padding:0;background:#fbe4f1;border:1px solid #db9ac0;box-shadow:0 2px 8px #0002;font-size:24px;transition:transform .25s ease;pointer-events:auto}
+#sgFairy:focus-visible,#sgFocusToggle:focus-visible{outline:3px solid #a24484}
+body.sg-focus #sgSomiPhotoButton,body.sg-focus #somiAppsOpen,body.sg-focus #somiFriendsOpen{display:none!important}
+#sgPaperScroll{width:100%;overflow:auto;overscroll-behavior:contain;touch-action:none}
+#sgPaperScroll #paperSurface{transform:none!important}
+#sgPaperScroll #paperSurface #drawing{width:100%!important}
+@media(prefers-reduced-motion:reduce){#sgFairy{transition:none!important}}
+</style>
+<button id="sgFocusToggle" type="button" aria-expanded="false">☰ 메뉴</button>
+<div id="sgFocusPanel" hidden role="region" aria-label="소미 빠른 메뉴">
+ <div><strong>🧚‍♀️ 소미의 메뉴</strong></div>
+ <button id="sgFocusMode" type="button">✍️ 집중 모드</button>
+ <button id="sgFocusTools" type="button">🖊️ 필기 도구</button>
+ <button id="sgFocusMeta" type="button">🪩 제목·개인</button>
+ <button id="sgFocusPhoto" type="button">📸 소미 사진</button>
+ <button id="sgFocusFriends" type="button">✨ 친구들</button>
+ <button id="sgFocusBackup" type="button">📦 백업</button>
+ <div style="display:flex;align-items:center;gap:7px;margin-top:4px"><label for="sgZoom">종이·글씨 확대</label><select id="sgZoom" style="width:auto;padding:5px"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div>
+ <p style="font-size:11px;margin:5px 0;color:#85657b">손가락 드래그: 화면 이동 · 펜슬: 필기</p>
+</div>
+<button id="sgFairy" type="button" aria-label="팅커벨 소미 사진 보기" title="소미를 누르면 사진관이 열려요">🧚‍♀️</button>
+<script id="sg-v167-focus-js">(()=>{'use strict';
+const $=id=>document.getElementById(id),body=document.body,menu=$('sgFocusPanel'),toggle=$('sgFocusToggle'),fairy=$('sgFairy');
+const paper=$('paperSurface'),canvas=$('drawing');if(!paper||!canvas)return;
+const scroller=document.createElement('div');scroller.id='sgPaperScroll';paper.parentNode.insertBefore(scroller,paper);scroller.append(paper);
+let zoom=1;function setZoom(value){zoom=Number(value)||1;paper.style.width=(zoom*100)+'%';paper.style.maxWidth='none';paper.style.minWidth=(zoom*100)+'%';paper.style.backgroundSize='';if(typeof changePaper==='function')changePaper();const type=$('paperType')?.value,gap=Number($('paperSpacing')?.value)||30;if(type==='line')paper.style.backgroundSize='100% '+(gap*zoom)+'px';if(type==='grid')paper.style.backgroundSize=(gap*zoom)+'px '+(gap*zoom)+'px';}
+$('sgZoom').onchange=e=>setZoom(e.target.value);
+function openMenu(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));}
+toggle.onclick=()=>openMenu(menu.hidden);
+function focus(on){body.classList.toggle('sg-focus',on);$('sgFocusMode').textContent=on?'↩️ 일반 화면':'✍️ 집중 모드';requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas()})}
+$('sgFocusMode').onclick=()=>{focus(!body.classList.contains('sg-focus'));openMenu(false)};
+$('sgFocusTools').onclick=()=>{focus(false);openMenu(false);const t=$('penTool');t?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('sgFocusMeta').onclick=()=>{focus(false);openMenu(false);const t=$('title');t?.scrollIntoView({block:'center',behavior:'smooth'});t?.focus({preventScroll:true})};
+function showPhotos(){openMenu(false);const b=$('sgSomiPhotoButton');if(b){b.click();return}alert('소미 사진관은 사진을 먼저 등록해야 사용할 수 있어요.')}
+$('sgFocusPhoto').onclick=showPhotos;fairy.onclick=showPhotos;
+$('sgFocusFriends').onclick=()=>{openMenu(false);const b=$('somiFriendsOpen');if(b)b.click();else alert('소미 친구들은 준비 중이에요.')};
+$('sgFocusBackup').onclick=()=>{openMenu(false);if(typeof diaryBackup==='function')diaryBackup()};
+let touch=null;
+scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target!==canvas)return;const mode=$('inputMode')?.value;if(mode==='both')return;touch={id:e.pointerId,x:e.clientX,y:e.clientY,l:scroller.scrollLeft,t:window.scrollY};try{scroller.setPointerCapture(e.pointerId)}catch(_){}});
+scroller.addEventListener('pointermove',e=>{if(!touch||touch.id!==e.pointerId)return;e.preventDefault();scroller.scrollLeft=touch.l+(touch.x-e.clientX);window.scrollTo(window.scrollX,touch.t+(touch.y-e.clientY))},{passive:false});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])scroller.addEventListener(name,e=>{if(touch?.id===e.pointerId)touch=null});
+// Only follow pointer movement on-screen, never read the user's physical hand position.
+let last=0;document.addEventListener('pointermove',e=>{if(e.pointerType!=='pen'&&e.pointerType!=='touch')return;if(!body.classList.contains('sg-focus'))return;const now=performance.now();if(now-last<100)return;last=now;const r=fairy.getBoundingClientRect();const x=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX+35)),y=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY+35));fairy.style.left=x+'px';fairy.style.top=y+'px';fairy.style.right='auto';fairy.style.bottom='auto';},{passive:true});
+// Keep existing menu and photo behavior; focus is opt-in to protect established workflows.
+})();</script>
 </body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
@@ -1521,4 +1600,81 @@ function friends(){header('✨ 짜잔! 소미와 친구들');const scene=el('div
 document.getElementById('somiAppsOpen').onclick=apps;document.getElementById('somiFriendsOpen').onclick=friends;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)close()});
 })();
 </script>
+<style id="sg-v167-focus">
+/* v1.6.7: preserve stroke engine and local-storage keys. */
+#diaryPane{min-height:0!important;padding-bottom:8px!important}
+#diaryPane .cover{min-height:0!important;max-width:800px!important;justify-content:flex-start!important;padding:clamp(9px,2vh,18px)!important;margin:4px auto!important;gap:2px}
+#diaryPane .cover h2{margin:2px 0 5px!important;font-size:clamp(16px,2.5vw,22px)}
+#diaryPane .cover label{margin-top:3px!important;font-size:13px}
+#diaryPane .cover input{padding:6px 9px!important;min-height:31px}
+#somiSignatureBox{margin:5px auto 0!important;padding:5px 8px!important;max-width:620px!important}
+#somiSignatureBox .hint{margin:2px 0!important;font-size:11px}
+#somiSignatureCanvas{aspect-ratio:496/125!important;max-height:clamp(65px,19vh,125px)}
+#somiSignatureBox .signature-actions{margin-top:2px!important}
+#diaryPane .cover button{padding:6px 10px;font-size:12px}
+body.sg-focus #diaryNav{display:none!important}
+body.sg-focus header{display:none!important}
+body.sg-focus #diaryBottom{display:none!important}
+body.sg-focus #diaryPane{padding:2px 5px!important;min-height:0!important}
+body.sg-focus main{padding:2px 5px 8px!important}
+body.sg-focus #editView:not(.hidden){min-height:0!important;padding-bottom:6px!important;gap:2px!important}
+body.sg-focus #editView .sg-memo-meta,body.sg-focus #editView>#category,body.sg-focus #editView>#content,body.sg-focus #editView>.extras,body.sg-focus #editView>.toolbar,body.sg-focus #editView>#status,body.sg-focus #editView .sg-memo-full-tools,body.sg-focus #editView .sg-memo-normal-tools,body.sg-focus .sg-dock,body.sg-focus #editView .drawing-heading button{display:none!important}
+body.sg-focus #editView .drawpanel{padding:3px!important;margin:0!important}
+body.sg-focus #editView .drawing-heading{min-height:23px!important}
+body.sg-focus #editView .drawing-heading strong{font-size:12px}
+body.sg-focus #paperSurface{margin:0!important;max-width:none!important;min-height:0!important;width:100%!important}
+body.sg-focus #drawing{min-height:0!important}
+body.sg-focus #editView .sg-memo-normal-footer{display:none!important}
+body.sg-focus #diaryPane .sg-daily-title-row{padding:0 4px!important;margin:0!important}
+body.sg-focus #diaryPane .sg-daily-title-row h2{font-size:13px!important;margin:1px!important}
+body.sg-focus #diaryPane>.diaryActions{display:none!important}
+#sgFocusToggle{position:fixed;top:calc(6px + env(safe-area-inset-top));right:7px;z-index:110;background:#f3d5e6;border:1px solid #d694b6;border-radius:20px;padding:6px 9px;font-size:12px;box-shadow:0 2px 9px #0002}
+#sgFocusPanel{position:fixed;top:calc(42px + env(safe-area-inset-top));right:6px;z-index:109;background:#fff8fd;border:1px solid #dbafc5;border-radius:13px;padding:8px;max-width:min(340px,94vw);max-height:75dvh;overflow:auto;box-shadow:0 5px 24px #0003}
+#sgFocusPanel[hidden]{display:none!important}
+#sgFocusPanel button{margin:3px;padding:7px;font-size:12px}
+#sgFairy{position:fixed;right:7px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:108;border-radius:50%;width:40px;height:40px;padding:0;background:#fbe4f1;border:1px solid #db9ac0;box-shadow:0 2px 8px #0002;font-size:24px;transition:transform .25s ease;pointer-events:auto}
+#sgFairy:focus-visible,#sgFocusToggle:focus-visible{outline:3px solid #a24484}
+body.sg-focus #sgSomiPhotoButton,body.sg-focus #somiAppsOpen,body.sg-focus #somiFriendsOpen{display:none!important}
+#sgPaperScroll{width:100%;overflow:auto;overscroll-behavior:contain;touch-action:none}
+#sgPaperScroll #paperSurface{transform:none!important}
+#sgPaperScroll #paperSurface #drawing{width:100%!important}
+@media(prefers-reduced-motion:reduce){#sgFairy{transition:none!important}}
+</style>
+<button id="sgFocusToggle" type="button" aria-expanded="false">☰ 메뉴</button>
+<div id="sgFocusPanel" hidden role="region" aria-label="소미 빠른 메뉴">
+ <div><strong>🧚‍♀️ 소미의 메뉴</strong></div>
+ <button id="sgFocusMode" type="button">✍️ 집중 모드</button>
+ <button id="sgFocusTools" type="button">🖊️ 필기 도구</button>
+ <button id="sgFocusMeta" type="button">🪩 제목·개인</button>
+ <button id="sgFocusPhoto" type="button">📸 소미 사진</button>
+ <button id="sgFocusFriends" type="button">✨ 친구들</button>
+ <button id="sgFocusBackup" type="button">📦 백업</button>
+ <div style="display:flex;align-items:center;gap:7px;margin-top:4px"><label for="sgZoom">종이·글씨 확대</label><select id="sgZoom" style="width:auto;padding:5px"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div>
+ <p style="font-size:11px;margin:5px 0;color:#85657b">손가락 드래그: 화면 이동 · 펜슬: 필기</p>
+</div>
+<button id="sgFairy" type="button" aria-label="팅커벨 소미 사진 보기" title="소미를 누르면 사진관이 열려요">🧚‍♀️</button>
+<script id="sg-v167-focus-js">(()=>{'use strict';
+const $=id=>document.getElementById(id),body=document.body,menu=$('sgFocusPanel'),toggle=$('sgFocusToggle'),fairy=$('sgFairy');
+const paper=$('paperSurface'),canvas=$('drawing');if(!paper||!canvas)return;
+const scroller=document.createElement('div');scroller.id='sgPaperScroll';paper.parentNode.insertBefore(scroller,paper);scroller.append(paper);
+let zoom=1;function setZoom(value){zoom=Number(value)||1;paper.style.width=(zoom*100)+'%';paper.style.maxWidth='none';paper.style.minWidth=(zoom*100)+'%';paper.style.backgroundSize='';if(typeof changePaper==='function')changePaper();const type=$('paperType')?.value,gap=Number($('paperSpacing')?.value)||30;if(type==='line')paper.style.backgroundSize='100% '+(gap*zoom)+'px';if(type==='grid')paper.style.backgroundSize=(gap*zoom)+'px '+(gap*zoom)+'px';}
+$('sgZoom').onchange=e=>setZoom(e.target.value);
+function openMenu(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));}
+toggle.onclick=()=>openMenu(menu.hidden);
+function focus(on){body.classList.toggle('sg-focus',on);$('sgFocusMode').textContent=on?'↩️ 일반 화면':'✍️ 집중 모드';requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas()})}
+$('sgFocusMode').onclick=()=>{focus(!body.classList.contains('sg-focus'));openMenu(false)};
+$('sgFocusTools').onclick=()=>{focus(false);openMenu(false);const t=$('penTool');t?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('sgFocusMeta').onclick=()=>{focus(false);openMenu(false);const t=$('title');t?.scrollIntoView({block:'center',behavior:'smooth'});t?.focus({preventScroll:true})};
+function showPhotos(){openMenu(false);const b=$('sgSomiPhotoButton');if(b){b.click();return}alert('소미 사진관은 사진을 먼저 등록해야 사용할 수 있어요.')}
+$('sgFocusPhoto').onclick=showPhotos;fairy.onclick=showPhotos;
+$('sgFocusFriends').onclick=()=>{openMenu(false);const b=$('somiFriendsOpen');if(b)b.click();else alert('소미 친구들은 준비 중이에요.')};
+$('sgFocusBackup').onclick=()=>{openMenu(false);if(typeof diaryBackup==='function')diaryBackup()};
+let touch=null;
+scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target!==canvas)return;const mode=$('inputMode')?.value;if(mode==='both')return;touch={id:e.pointerId,x:e.clientX,y:e.clientY,l:scroller.scrollLeft,t:window.scrollY};try{scroller.setPointerCapture(e.pointerId)}catch(_){}});
+scroller.addEventListener('pointermove',e=>{if(!touch||touch.id!==e.pointerId)return;e.preventDefault();scroller.scrollLeft=touch.l+(touch.x-e.clientX);window.scrollTo(window.scrollX,touch.t+(touch.y-e.clientY))},{passive:false});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])scroller.addEventListener(name,e=>{if(touch?.id===e.pointerId)touch=null});
+// Only follow pointer movement on-screen, never read the user's physical hand position.
+let last=0;document.addEventListener('pointermove',e=>{if(e.pointerType!=='pen'&&e.pointerType!=='touch')return;if(!body.classList.contains('sg-focus'))return;const now=performance.now();if(now-last<100)return;last=now;const r=fairy.getBoundingClientRect();const x=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX+35)),y=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY+35));fairy.style.left=x+'px';fairy.style.top=y+'px';fairy.style.right='auto';fairy.style.bottom='auto';},{passive:true});
+// Keep existing menu and photo behavior; focus is opt-in to protect established workflows.
+})();</script>
 </body></html>
