@@ -488,7 +488,7 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  if(toolbars.length<2)return;
  let activeTool='pen',zoom=1,selection=[],clipboard=[],lassoStart=null,lmouse=null;
  let lassoPath=[],lassoPointer=null,moveOrigin=null,moveBase=null,pasteAnchor=null,longPressTimer=null,tapMode=false,moved=false,anchor=null;
- let pasteArmed=false,pasteTap=null,pasteUndo=null;
+ let pasteArmed=false,pasteTap=null,pasteUndo=null,transfer=null;
  const dock=document.createElement('div');dock.className='sg-dock';
  const nav=document.createElement('div');nav.className='sg-dock-nav';
  const makeBtn=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;return b};
@@ -497,14 +497,17 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  const highColorLabel=document.createElement('label');highColorLabel.id='sgHighColorLabel';highColorLabel.textContent='형광펜 색상 ';
  const highColor=document.createElement('input');highColor.type='color';highColor.id='sgHighColor';highColor.value='#fff000';highColor.setAttribute('aria-label','형광펜 색상 선택');highColorLabel.append(highColor);
  try{highColor.value=localStorage.getItem('sg_memo_highlight_color')||'#fff000'}catch(e){}
- highColor.addEventListener('input',()=>{try{localStorage.setItem('sg_memo_highlight_color',highColor.value)}catch(e){}});
+ function activateHighlight(){try{localStorage.setItem('sg_memo_highlight_color',highColor.value)}catch(e){}if(activeTool!=='highlight')choose('highlight');}
+ highColor.addEventListener('input',activateHighlight);highColor.addEventListener('change',activateHighlight);
  const zoomBox=document.createElement('span');zoomBox.className='sg-zoom';
  const zoomText=document.createElement('span');zoomText.textContent='100%';
  function setZoom(z){zoom=Math.max(.7,Math.min(2.5,z));surface.style.zoom=String(zoom);zoomText.textContent=Math.round(zoom*100)+'%';requestAnimationFrame(()=>{resizeCanvas();changePaper();redraw()})}
  zoomBox.append(makeBtn('－',()=>setZoom(zoom-.2)),zoomText,makeBtn('＋',()=>setZoom(zoom+.2)),makeBtn('원래 크기',()=>setZoom(1)));
  const menu=document.createElement('div');menu.className='sg-lasso-menu';menu.hidden=true;
  const pasteMenu=document.createElement('div');pasteMenu.id='sgLassoPasteContext';pasteMenu.className='sg-lasso-menu';pasteMenu.hidden=true;pasteMenu.setAttribute('aria-label','붙여넣기 메뉴');pasteMenu.setAttribute('role','group');document.body.append(pasteMenu);
- pasteMenu.append(makeBtn('붙여넣기',()=>{if(pasteAnchor)pasteAt(pasteAnchor)}),makeBtn('취소',cancelPaste));
+ const placeAction=makeBtn('붙여넣기',()=>{if(pasteAnchor)pasteAt(pasteAnchor)});
+ pasteMenu.append(placeAction,makeBtn('취소',cancelPaste));
+ const actionHint=document.createElement('p');actionHint.id='sgLassoActionHint';actionHint.hidden=true;actionHint.setAttribute('role','status');surface.before(actionHint);
  const outline=document.createElement('div');outline.id='sgLassoOutline';outline.hidden=true;surface.append(outline);
  function showOutline(a,b){const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);outline.style.left=(x*100)+'%';outline.style.top=(y*100)+'%';outline.style.width=(Math.abs(a[0]-b[0])*100)+'%';outline.style.height=(Math.abs(a[1]-b[1])*100)+'%';outline.hidden=false}
  const ns='http://www.w3.org/2000/svg',trace=document.createElementNS(ns,'svg'),tracePath=document.createElementNS(ns,'path');
@@ -514,7 +517,7 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  function hideOutline(){outline.hidden=true;hideTrace()}
  
  const pen=document.getElementById('penTool'),eraserBtn=document.getElementById('eraserTool');
- function choose(mode){activeTool=mode;selection=[];menu.hidden=true;if(mode!=='lasso'){pasteArmed=false;pasteTap=null;pasteAnchor=null;pasteMenu.hidden=true}hideOutline();if(mode==='pen'||mode==='eraser')setEraser(mode==='eraser');else{eraser=false;pen.classList.remove('selected-tool');eraserBtn.classList.remove('selected-tool')};high.classList.toggle('selected-tool',mode==='highlight');lasso.classList.toggle('selected-tool',mode==='lasso');high.setAttribute('aria-pressed',String(mode==='highlight'));lasso.setAttribute('aria-pressed',String(mode==='lasso'));if(mode==='lasso'||mode==='highlight'){pen.setAttribute('aria-pressed','false');eraserBtn.setAttribute('aria-pressed','false');document.getElementById('eraserOptions').style.display='none';}}
+ function choose(mode){activeTool=mode;selection=[];menu.hidden=true;resetTransfer();actionHint.hidden=true;hideOutline();if(mode==='pen'||mode==='eraser')setEraser(mode==='eraser');else{eraser=false;pen.classList.remove('selected-tool');eraserBtn.classList.remove('selected-tool')};high.classList.toggle('selected-tool',mode==='highlight');lasso.classList.toggle('selected-tool',mode==='lasso');high.setAttribute('aria-pressed',String(mode==='highlight'));lasso.setAttribute('aria-pressed',String(mode==='lasso'));if(mode==='lasso'||mode==='highlight'){pen.textContent='✏️ 펜';eraserBtn.textContent='🧽 지우개';pen.setAttribute('aria-pressed','false');eraserBtn.setAttribute('aria-pressed','false');document.getElementById('eraserOptions').style.display='none';}}
  pen.addEventListener('click',()=>choose('pen'));eraserBtn.addEventListener('click',()=>choose('eraser'));
  pen.after(high,highColorLabel,lasso);
  toolbars[0].append(zoomBox);
@@ -522,45 +525,58 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  function commitSelection(){hasDrawing=strokes.length>0;redraw();if(diaryTab==='daily'&&typeof diaryCapture==='function')diaryCapture();}
  function selectedBounds(){const pts=selection.flatMap(i=>strokes[i]?.points||[]);if(!pts.length)return null;return [Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]}
  function displaySelection(){const b=selectedBounds();if(!b){hideOutline();menu.hidden=true;return}hideTrace();showOutline([b[0],b[1]],[b[2],b[3]]);anchor=anchor||[(b[0]+b[2])/2,b[1]];positionContext();document.getElementById('status').textContent=selection.length+'개 필기 획 선택 · 손가락으로 눌러 메뉴 열기'}
- function removeSelected(){const ids=new Set(selection);strokes=strokes.filter((_,i)=>!ids.has(i));selection=[];menu.hidden=true;hideOutline();commitSelection()}
- function lassoStatus(text){document.getElementById('status').textContent=text}
+ function removeSelected(){const ids=new Set(selection),before=strokes.slice();if(!ids.size)return;strokes=strokes.filter((_,i)=>!ids.has(i));pasteUndo={before,after:JSON.stringify(strokes),label:'삭제'};selection=[];menu.hidden=true;hideOutline();commitSelection();lassoStatus('삭제 완료 · 되돌리기로 복원할 수 있어요.')}
+ function lassoStatus(text){document.getElementById('status').textContent=text;actionHint.textContent=text;actionHint.hidden=!text}
+ function resetTransfer(){transfer=null;pasteArmed=false;pasteTap=null;pasteAnchor=null;pasteMenu.hidden=true;}
+ function armTransfer(kind){
+  const originals=selection.map(i=>strokes[i]).filter(Boolean);
+  if(!originals.length)return;
+  transfer={kind,originals,list:strokes};pasteArmed=true;pasteTap=null;pasteAnchor=null;
+  menu.hidden=true;pasteMenu.hidden=true;
+  lassoStatus(kind==='이동'?'이동할 위치를 톡 누른 뒤 ‘여기로 이동’을 누르세요.':'잘라낸 획을 놓을 위치를 톡 누른 뒤 ‘붙여넣기’를 누르세요.');
+ }
  function armCopy(){
   const picked=selection.map(i=>strokes[i]).filter(Boolean);if(!picked.length)return;
-  clipboard=picked.map(cloneStroke);pasteArmed=true;pasteAnchor=null;pasteTap=null;selection=[];anchor=null;
+  transfer=null;clipboard=picked.map(cloneStroke);pasteArmed=true;pasteAnchor=null;pasteTap=null;selection=[];anchor=null;
   menu.hidden=true;pasteMenu.hidden=true;hideOutline();lassoStatus('복사 완료 · 빈 곳을 손가락으로 톡 눌러 붙여넣으세요.');
  }
  function showPaste(p){
-  if(!clipboard.length)return;pasteAnchor=p;menu.hidden=true;placeMenu(pasteMenu,p);
+  if(!transfer&&!clipboard.length)return;pasteAnchor=p;menu.hidden=true;placeAction.textContent=transfer?.kind==='이동'?'여기로 이동':'붙여넣기';placeMenu(pasteMenu,p);
  }
  function cancelPaste(){
-  pasteArmed=false;pasteAnchor=null;pasteTap=null;pasteMenu.hidden=true;
-  lassoStatus('붙여넣기를 취소했어요. 원래 필기는 그대로예요.');
+  resetTransfer();menu.hidden=true;selection=[];anchor=null;hideOutline();
+  lassoStatus('취소했어요. 원래 필기는 그대로예요.');
  }
  function pasteAt(target){
-  if(!clipboard.length){alert('먼저 손글씨를 복사해 주세요.');return}
+  if(transfer&&(strokes!==transfer.list||!transfer.originals.every(s=>strokes.includes(s)))){cancelPaste();return}
+  const source=transfer?.originals||clipboard;
+  if(!source.length){alert('먼저 손글씨를 복사해 주세요.');return}
   let minX=1,minY=1,maxX=0,maxY=0,seen=false;
-  for(const st of clipboard)for(const pt of st.points||[]){
+  for(const st of source)for(const pt of st.points||[]){
    if(!Array.isArray(pt)||!pt.every(Number.isFinite))continue;
    minX=Math.min(minX,pt[0]);minY=Math.min(minY,pt[1]);maxX=Math.max(maxX,pt[0]);maxY=Math.max(maxY,pt[1]);seen=true;
   }
   if(!seen)return;
   const dx=Math.max(-minX,Math.min(1-maxX,(target?target[0]:minX+.035)-minX));
   const dy=Math.max(-minY,Math.min(1-maxY,(target?target[1]:minY+.035)-minY));
-  const clone=clipboard.map(s=>{const n=cloneStroke(s);n.points=n.points.map(p=>[p[0]+dx,p[1]+dy]);return n});
-  const before=strokes.slice(),first=before.length;
-  strokes.push(...clone);pasteUndo={before,after:JSON.stringify(strokes)};selection=clone.map((_,i)=>first+i);
-  pasteArmed=false;pasteAnchor=null;pasteTap=null;pasteMenu.hidden=true;anchor=null;commitSelection();displaySelection();lassoStatus('붙여넣기 완료 · 되돌리면 방금 붙여넣은 필기만 없어져요.');
+  const clone=source.map(s=>{const n=cloneStroke(s);n.points=n.points.map(p=>[p[0]+dx,p[1]+dy]);return n});
+  const before=strokes.slice(),kind=transfer?.kind,first=before.length;
+  if(transfer){const pos=source.map(st=>strokes.indexOf(st));pos.forEach((index,k)=>{strokes[index]=clone[k]});selection=pos}
+  else{strokes.push(...clone);selection=clone.map((_,i)=>first+i)}
+  const label=kind==='이동'?'이동':kind==='잘라내기'?'잘라내어 붙여넣기':'붙여넣기';
+  pasteUndo={before,after:JSON.stringify(strokes),label};
+  resetTransfer();anchor=null;commitSelection();displaySelection();lassoStatus(label+' 완료 · 되돌리기로 이전 상태를 복원할 수 있어요.');
  }
  const previousUndo=undoStroke;
  undoStroke=function(){
   if(pasteArmed||!pasteMenu.hidden){cancelPaste();return}
   if(pasteUndo&&JSON.stringify(strokes)===pasteUndo.after){
-   strokes=pasteUndo.before;pasteUndo=null;selection=[];anchor=null;menu.hidden=true;hideOutline();commitSelection();lassoStatus('방금 붙여넣은 필기만 되돌렸어요.');return;
+   const undo=pasteUndo;strokes=undo.before;pasteUndo=null;selection=[];anchor=null;menu.hidden=true;hideOutline();commitSelection();lassoStatus('방금 '+(undo.label||'붙여넣기')+' 작업을 되돌렸어요.');return;
   }
   return previousUndo.apply(this,arguments);
  };
 
- menu.append(makeBtn('복사',()=>{armCopy()}),makeBtn('잘라내기',()=>{clipboard=selection.map(i=>cloneStroke(strokes[i]));removeSelected();document.getElementById('status').textContent='잘라내기 완료 · 원하는 위치를 길게 누르세요.'}),makeBtn('이동',()=>{displaySelection();document.getElementById('status').textContent='선택 영역 안을 펜이나 손가락으로 끌어 이동하세요.'}),makeBtn('붙여넣기',()=>pasteAt(pasteAnchor)),makeBtn('삭제',removeSelected),makeBtn('취소',()=>{selection=[];menu.hidden=true;hideOutline();redraw()}));
+ menu.append(makeBtn('복사',()=>{armCopy()}),makeBtn('잘라내기',()=>armTransfer('잘라내기')),makeBtn('이동',()=>armTransfer('이동')),makeBtn('붙여넣기',()=>pasteAt(pasteAnchor)),makeBtn('삭제',removeSelected),makeBtn('취소',()=>{selection=[];menu.hidden=true;hideOutline();redraw()}));
  dock.append(toolbars[0],toolbars[1],nav);document.body.append(menu);menu.id='sgLassoContext';menu.setAttribute('role','group');menu.setAttribute('aria-label','올가미 선택 메뉴');
  nav.append(makeBtn('🏠 홈',()=>diarySwitch('cover')),makeBtn('📖 목차',()=>diarySwitch('calendar')),makeBtn('📂 불러오기',()=>diaryOpen()),makeBtn('💾 저장',()=>diarySave(true)),makeBtn('📄 전체 PDF',exportPDF));
  document.body.append(dock);
@@ -596,13 +612,13 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  }
  function endMove(p){if(!moveOrigin)return;moveOrigin=null;moveBase=null;anchor=p||null;commitSelection();displaySelection()}
  const priorLoad=loadDrawing;loadDrawing=function(raw){
-  if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null}selection=[];lassoPath=[];lassoPointer=null;moveOrigin=null;moveBase=null;anchor=null;pasteAnchor=null;tapMode=false;pasteTap=null;pasteUndo=null;pasteMenu.hidden=true;menu.hidden=true;hideOutline();return priorLoad.apply(this,arguments)
+  if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null}if(transfer)resetTransfer();actionHint.hidden=true;selection=[];lassoPath=[];lassoPointer=null;moveOrigin=null;moveBase=null;anchor=null;pasteAnchor=null;tapMode=false;pasteTap=null;pasteUndo=null;pasteMenu.hidden=true;menu.hidden=true;hideOutline();return priorLoad.apply(this,arguments)
  };
  canvas.addEventListener('pointerdown',ev=>{
   if(activeTool!=='lasso')return;ev.preventDefault();ev.stopImmediatePropagation();
   if(lassoPointer!==null||(ev.pointerType==='mouse'&&ev.button!==0))return;
   lassoPointer=ev.pointerId;const p=point(ev);moved=false;tapMode=false;try{canvas.setPointerCapture(ev.pointerId)}catch(_){}
-  if(pasteArmed&&clipboard.length){pasteTap={start:p,moved:false};pasteMenu.hidden=true;return}
+  if(pasteArmed&&(transfer||clipboard.length)){pasteTap={start:p,moved:false};pasteMenu.hidden=true;return}
   if(selection.length&&inSelectedBounds(p)){
    moveOrigin=p;moveBase=selection.map(i=>cloneStroke(strokes[i]));tapMode=ev.pointerType==='touch'&&document.getElementById('inputMode').value==='pen';return;
   }
@@ -647,7 +663,7 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
  canvas.addEventListener('pointerup',lassoEnd,true);
  canvas.addEventListener('pointercancel',lassoEnd,true);
  canvas.addEventListener('lostpointercapture',lassoEnd,true);
- canvas.addEventListener('contextmenu',ev=>{if(activeTool!=='lasso'||!clipboard.length)return;ev.preventDefault();pasteAnchor=point(ev);if(confirm('이 위치에 복사한 손글씨를 붙여넣을까요?')){anchor=pasteAnchor;pasteAt(pasteAnchor)}},true);
+ canvas.addEventListener('contextmenu',ev=>{if(activeTool!=='lasso'||(!clipboard.length&&!transfer))return;ev.preventDefault();if(transfer){showPaste(point(ev));return}pasteAnchor=point(ev);if(confirm('이 위치에 복사한 손글씨를 붙여넣을까요?')){anchor=pasteAnchor;pasteAt(pasteAnchor)}},true);
  document.addEventListener('pointerdown',e=>{if(!menu.hidden&&e.target!==canvas&&!menu.contains(e.target))menu.hidden=true;if(!pasteMenu.hidden&&e.target!==canvas&&!pasteMenu.contains(e.target))pasteMenu.hidden=true},true);
 
  // Default writing preferences, without altering any existing saved document strokes.
@@ -1655,7 +1671,7 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  const finalize=()=>{
   const bar=document.getElementById('sgV176Bar'),head=document.querySelector('.sg-memo-header');
   if(bar&&head&&bar.parentNode!==head)head.append(bar);
-  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.12';
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.13';
   const button=bar?.querySelector('[data-action="fairy"]');
   if(button)button.onclick=()=>{
    const panel=document.getElementById('sgFairy'),controls=document.getElementById('sgFairyControls');
@@ -1673,7 +1689,10 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  window.addEventListener('pageshow',finalize);
 })();</script>
 <style id="sg-memo-v1712-right">
-#sgRightRail[hidden]{display:none!important}
+#sgRightRail[hidden],#sgLassoActionHint[hidden]{display:none!important}
+body.sg-right-rail #sgRightRail>#diaryNav[hidden]{display:none!important}
+#sgRailMenuToggle{flex:0 0 auto;width:100%;min-height:34px;padding:5px;background:#f3e2ea;border:1px solid #edc8d9;font-size:12px}
+#sgLassoActionHint{font-size:12px;margin:4px 0;padding:5px 8px;border:1px solid #d9c4e8;border-radius:8px;background:#f9f2ff;color:#4d3163}
 body.sg-right-rail{--sg-rail-width:clamp(112px,15vw,162px);--sg-rail-right:max(8px,env(safe-area-inset-right,0px));--sg-rail-space:calc(var(--sg-rail-width) + var(--sg-rail-right) + 8px)}
 body.sg-right-rail #sgRightRail{position:fixed;inset:max(8px,env(safe-area-inset-top,0px)) var(--sg-rail-right) max(8px,env(safe-area-inset-bottom,0px)) auto;
  width:var(--sg-rail-width);display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;z-index:120;scrollbar-width:thin}
@@ -1701,17 +1720,21 @@ body.sg-right-rail:has(#sgFairyFull:not([hidden])) #sgRightRail{visibility:hidde
   const navSlot=document.createComment('diary navigation normal position'),fairySlot=document.createComment('playground normal position');
   nav.before(navSlot);fairy.before(fairySlot);
   const rail=document.createElement('aside');rail.id='sgRightRail';rail.hidden=true;rail.setAttribute('aria-label','오른쪽 목차와 소미 놀이터');
-  body.append(rail);
+  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='sgRailMenuToggle';menuToggle.setAttribute('aria-controls','diaryNav');
+  rail.append(menuToggle);body.append(rail);
+  function menu(open){if(nav.parentNode===rail)nav.hidden=!open;menuToggle.textContent=open?'▾ 목차 닫기':'▸ 목차 열기';menuToggle.setAttribute('aria-expanded',String(open));}
+  menuToggle.onclick=()=>menu(nav.hidden);
+  nav.addEventListener('click',ev=>{if(nav.parentNode===rail&&ev.target.closest('button[data-diary]'))menu(false)});
   const wide=matchMedia('(min-width:640px) and (orientation:landscape)');
   function sync(){
    const on=wide.matches&&body.classList.contains('sg-memo-editing')&&!body.classList.contains('sg-memo-normal');
    if(body.classList.contains('sg-right-rail')!==on)body.classList.toggle('sg-right-rail',on);
    if(on){
-    if(fairy.parentNode!==rail||nav.parentNode!==rail)rail.append(fairy,nav);
+    if(fairy.parentNode!==rail||nav.parentNode!==rail){rail.prepend(fairy);rail.append(nav);menu(false)}
     rail.hidden=false;
    }else{
     rail.hidden=true;
-    if(nav.parentNode===rail)navSlot.after(nav);
+    if(nav.parentNode===rail){nav.hidden=false;navSlot.after(nav)}
     if(fairy.parentNode===rail)fairySlot.after(fairy);
    }
   }
