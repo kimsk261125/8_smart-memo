@@ -1349,7 +1349,7 @@ body.sg-memo-editing:not(.sg-memo-normal) .sg-dock .sg-dock-nav button{flex:none
 </style><style>
 #sgFairy{position:fixed;right:8px;top:8px;z-index:110;width:150px;background:#fff4fa;border:1px solid #d8a6c7;border-radius:12px;padding:6px;box-shadow:0 2px 10px #0002;color:#64364f}#sgFairy button{font-size:12px;padding:6px;min-height:32px}#sgFairy img{width:100%;height:110px;object-fit:contain;border-radius:8px}#sgFairyControls{display:flex;flex-wrap:wrap;gap:3px}#sgFairyControls[hidden],#sgFairyFull[hidden]{display:none!important}#sgFairyFull{position:fixed;inset:0;background:#18121a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center}#sgFairyFull img{max-width:100%;max-height:85dvh;object-fit:contain}#sgFairyFull button{margin:4px}#sgFairyNav{display:flex;flex-wrap:wrap;gap:3px}#sgFairyNav[hidden]{display:none!important}@media(min-width:750px) and (orientation:landscape){body.sg-memo-editing main,body.sg-memo-editing #diaryPane,body.sg-memo-editing #diaryNav{margin-right:174px!important}body.sg-memo-editing .sg-dock{right:174px!important}#sgFairy{width:158px}}@media(max-width:749px),(orientation:portrait){#sgFairy{width:126px;top:auto;bottom:18vh}#sgFairy:not(.expanded){width:auto;padding:2px}}
 </style><script id="sg-v168">(()=>{'use strict';
-const panel=document.createElement('aside');panel.id='sgFairy';panel.innerHTML='<button type="button" id="sgFairyToggle">🧚 요정 놀이터</button><div id="sgFairyControls" hidden><img id="sgFairyPic" alt="선택한 사진" hidden><div id="sgFairyNav" hidden></div><button id="sgFairyMenu">메뉴</button><button id="sgFairyPick">사진 등록</button><button id="sgFairyPrev">◀</button><button id="sgFairyNext">▶</button><button id="sgFairyRandom">랜덤 시작</button><button id="sgFairyZoom">전체보기</button><button id="sgFairyClear">사진 삭제</button><small id="sgFairyStatus">사진을 등록해 주세요.</small></div><input type="file" accept="image/*" multiple hidden id="sgFairyInput">';document.body.append(panel);
+const panel=document.createElement('aside');panel.id='sgFairy';panel.innerHTML='<button type="button" id="sgFairyToggle">🧚 요정 놀이터</button><div id="sgFairyControls" hidden><img id="sgFairyPic" alt="선택한 사진" hidden><div id="sgFairyNav" hidden></div><button id="sgFairyMenu">메뉴</button><button id="sgFairyPick">사진 등록</button><button id="sgFairyPrev">◀</button><button id="sgFairyNext">▶</button><button id="sgFairyRandom">랜덤 사진</button><button id="sgFairyZoom">전체보기</button><button id="sgFairyClear">사진 삭제</button><small id="sgFairyStatus">사진을 등록해 주세요.</small></div><input type="file" accept="image/*" multiple hidden id="sgFairyInput">';document.body.append(panel);
 const full=document.createElement('div');full.id='sgFairyFull';full.hidden=true;full.innerHTML='<img alt="요정 사진 확대"><div class="sgFairyFullActions"><button id="sgFairyFullPrev">이전 사진</button><button id="sgFairyFullNext">다음 사진</button><button id="sgFairyFullClose">닫기 ✕</button></div>';document.body.append(full);
 const $=id=>document.getElementById(id),pic=$('sgFairyPic'),status=$('sgFairyStatus');let photos=[],i=0,timer=null,db=null;
 function show(){pic.hidden=!photos.length;if(photos.length){pic.src=photos[i];full.querySelector('img').src=photos[i]}else{pic.removeAttribute('src');full.querySelector('img').removeAttribute('src');full.hidden=true}status.textContent=photos.length?(i+1)+' / '+photos.length:'사진을 등록해 주세요.'}
@@ -1359,8 +1359,8 @@ try{const req=indexedDB.open('sg_memo_fairy_gallery',1);req.onupgradeneeded=()=>
 $('sgFairyToggle').onclick=()=>{const c=$('sgFairyControls');c.hidden=!c.hidden;panel.classList.toggle('expanded',!c.hidden)};
 $('sgFairyMenu').onclick=()=>{const n=$('sgFairyNav');n.hidden=!n.hidden};for(const b of document.querySelectorAll('#diaryNav button')){const c=document.createElement('button');c.textContent=b.textContent;c.onclick=()=>b.click();$('sgFairyNav').append(c)}
 $('sgFairyPick').onclick=()=>$('sgFairyInput').click();$('sgFairyInput').onchange=async e=>{for(const f of e.target.files){try{const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});photos.push(data)}catch(_){}}e.target.value='';show();persist();if(photos.length)full.hidden=false};
-$('sgFairyPrev').onclick=$('sgFairyFullPrev').onclick=()=>step(-1);$('sgFairyNext').onclick=$('sgFairyFullNext').onclick=()=>step(1);$('sgFairyRandom').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('sgFairyRandom').textContent='랜덤 시작'}else if(photos.length){timer=setInterval(()=>{if(photos.length>1)step(1+Math.floor(Math.random()*(photos.length-1)))},1000);$('sgFairyRandom').textContent='랜덤 정지'}};
-$('sgFairyZoom').onclick=pic.onclick=()=>{if(photos.length)full.hidden=false};$('sgFairyFullClose').onclick=()=>full.hidden=true;$('sgFairyClear').onclick=()=>{if(photos.length&&confirm('현재 사진을 삭제할까요?')){photos.splice(i,1);i=Math.max(0,Math.min(i,photos.length-1));show();persist()}};
+$('sgFairyPrev').onclick=$('sgFairyFullPrev').onclick=()=>step(-1);$('sgFairyNext').onclick=$('sgFairyFullNext').onclick=()=>step(1);$('sgFairyRandom').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('sgFairyRandom').textContent='랜덤 사진'}else if(photos.length){if(photos.length>1)step(1+Math.floor(Math.random()*(photos.length-1)));full.hidden=false;timer=setInterval(()=>{if(photos.length>1)step(1+Math.floor(Math.random()*(photos.length-1)))},5000);$('sgFairyRandom').textContent='랜덤 정지'}else alert('먼저 사진을 선택해 주세요.')};
+$('sgFairyZoom').onclick=pic.onclick=()=>{if(photos.length)full.hidden=false};$('sgFairyFullClose').onclick=()=>{full.hidden=true;if(timer){clearInterval(timer);timer=null;$('sgFairyRandom').textContent='랜덤 사진'}};$('sgFairyClear').onclick=()=>{if(photos.length&&confirm('현재 사진을 삭제할까요?')){photos.splice(i,1);i=Math.max(0,Math.min(i,photos.length-1));show();persist()}};
 let startup=setTimeout(()=>{if(diaryTab==='cover'&&!['INPUT','TEXTAREA','CANVAS'].includes(document.activeElement?.tagName))diarySwitch('daily')},5000);for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>clearTimeout(startup),{once:true,capture:true});
 })();</script>
 <style id="sg-v169-fairy-recovery-style">
@@ -1671,7 +1671,7 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  const finalize=()=>{
   const bar=document.getElementById('sgV176Bar'),head=document.querySelector('.sg-memo-header');
   if(bar&&head&&bar.parentNode!==head)head.append(bar);
-  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.14';
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.15';
   const button=bar?.querySelector('[data-action="fairy"]');
   if(button)button.onclick=()=>{
    const panel=document.getElementById('sgFairy'),controls=document.getElementById('sgFairyControls');
@@ -1727,10 +1727,10 @@ body.sg-right-rail:has(#sgFairyFull:not([hidden])) #sgRightRail{visibility:hidde
   nav.addEventListener('click',ev=>{if(nav.parentNode===rail&&ev.target.closest('button[data-diary]'))menu(false)});
   const wide=matchMedia('(min-width:640px) and (orientation:landscape)');
   function sync(){
-   const on=wide.matches&&body.classList.contains('sg-memo-editing')&&!body.classList.contains('sg-memo-normal');
+   const on=wide.matches;
    if(body.classList.contains('sg-right-rail')!==on)body.classList.toggle('sg-right-rail',on);
    if(on){
-    if(fairy.parentNode!==rail||nav.parentNode!==rail){rail.append(nav,fairy);fairy.prepend(document.getElementById('sgFairyControls'));menu(false)}
+    if(fairy.parentNode!==rail||nav.parentNode!==rail){rail.append(nav,fairy);menu(false)}
     rail.hidden=false;
    }else{
     rail.hidden=true;
@@ -1756,12 +1756,82 @@ body.sg-right-rail #sgRightRail #sgFairyToggle{width:100%;margin:0}
 </style>
 <script id="sg-memo-v1714-release">(()=>{
  const update=()=>{
-  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.14';
+  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.15';
   const log=document.getElementById('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1714"]')){const p=document.createElement('p');p.dataset.release='1714';p.textContent='v1.7.14 · 2026-12-22 · 가로 전체화면 오른쪽 목차 상단 · 놀이터 하단 고정 및 위로 펼치기';log.prepend(p);}
-  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.14';
-  const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.14');
+  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.15';
+  const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.15');
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});else update();
  window.addEventListener('pageshow',update);
+})();</script>
+<style id="sg-v1715-postit-playground">
+body.sg-right-rail{--sg-rail-width:clamp(106px,9vw,154px);--sg-rail-right:env(safe-area-inset-right,0px);--sg-rail-space:calc(var(--sg-rail-width) + var(--sg-rail-right) + 6px)}
+body.sg-right-rail #sgRightRail{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);padding:5px;background:#fbe7f1;border-radius:0;box-sizing:border-box;display:flex!important;flex-direction:column;gap:4px;z-index:121;overflow:hidden}
+body.sg-right-rail #sgRightRail[hidden]{display:none!important}
+body.sg-right-rail #sgRightRail>#diaryNav{position:static!important;max-height:35dvh!important;overflow:auto!important;width:100%!important;flex:0 0 auto}
+body.sg-right-rail #sgRightRail>#diaryNav[hidden]{display:none!important}
+body.sg-right-rail #sgRightRail>#sgFairy{position:static!important;inset:auto!important;transform:none!important;display:flex!important;flex-direction:column;flex:1 1 0!important;min-height:0;min-width:0;width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;background:transparent;border:0;border-radius:0;padding:0!important;box-shadow:none!important;overflow:hidden!important}
+body.sg-right-rail #sgFairyToggle,body.sg-right-rail #sgFairyDrag{display:none!important}
+body.sg-right-rail #sgFairyControls:not([hidden]){max-height:none!important;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;flex:0 0 auto;gap:4px;padding:0!important;margin:0!important;overflow:visible!important}
+body.sg-right-rail #sgFairyControls{max-height:none!important}
+#sgFairyFull .sgFairyFullActions{flex-wrap:wrap!important}
+body.sg-right-rail #sgFairyControls #sgFairyMenu,body.sg-right-rail #sgFairyNav,body.sg-right-rail #sgFairyControls #sgFairyPic,body.sg-right-rail #sgFairyStatus,body.sg-right-rail #sgFairyPrev,body.sg-right-rail #sgFairyNext,body.sg-right-rail #sgFairyClear{display:none!important}
+body.sg-right-rail #sgFairyControls>button,body.sg-right-rail #sgVoiceToggle{width:100%;min-height:32px;padding:4px 2px;font-size:12px;white-space:normal;background:#243a54;color:#fff;border:0;border-radius:12px}
+body.sg-right-rail #sgRailMenuToggle{min-height:30px;background:#f3c6dc;border:0;border-radius:10px}
+#sgPlayClock,#sgPlayStage,#sgPlayFriends,#sgVoiceToggle,#sgPlayVoice{display:none}
+body.sg-right-rail #sgPlayClock{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;color:#243348;font:700 17px system-ui}
+#sgPlayConnection{font-size:10px;font-weight:500}
+body.sg-right-rail #sgPlayStage{display:flex;position:relative;min-height:24px;flex:1 1 auto;overflow:hidden;flex-direction:column;align-items:center;justify-content:flex-end;color:#866478}
+#sgPlaySprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:32px;border:none;background:transparent;padding:0;min-height:36px;animation:sgPlayFloat 8s ease-in-out infinite alternate;cursor:pointer}
+@keyframes sgPlayFloat{0%{top:84%;transform:translate(-50%,-50%) rotate(-8deg)}45%{top:25%;transform:translate(-65%,-50%) rotate(8deg)}100%{top:12%;transform:translate(-35%,-50%) rotate(-5deg)}}
+#sgPlayMessage{font-size:12px;position:relative;margin:2px 0;text-align:center;pointer-events:none}
+body.sg-right-rail #sgVoiceToggle{display:block}
+body.sg-right-rail #sgPlayFriends{display:flex;flex-direction:column;gap:3px;flex:0 0 auto;margin-top:4px;padding:3px;background:#fbd4e8;border-radius:12px}
+#sgPlayFriends button{background:#f5b3d6;color:#66364f;border:0;border-radius:10px;font-size:11px;min-height:26px;padding:3px}
+#sgFriendFace{display:grid;place-items:center;min-height:35px;max-height:70px;aspect-ratio:1.2;font-size:36px;background:#fff3f9;border-radius:8px;overflow:hidden}
+#sgFriendFace img{height:100%!important;width:100%!important;object-fit:cover!important}
+#sgFriendBody[hidden],#sgPlayVoice[hidden]{display:none!important}
+#sgFriendBody{display:grid;gap:3px}
+body.sg-right-rail #sgPlayVoice:not([hidden]){display:grid;gap:4px;font-size:11px;background:#fff4fa;border-radius:8px;padding:4px}
+#sgPlayVoice button,#sgPlayVoice select{font-size:11px;padding:3px;min-height:26px;width:100%}
+body.sg-right-rail main,body.sg-right-rail #diaryPane,body.sg-right-rail #diaryDatebar,body.sg-right-rail header,body.sg-right-rail #diaryBottom,body.sg-right-rail #bottomNav{width:calc(100% - var(--sg-rail-space))!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+body.sg-right-rail main #diaryPane,body.sg-right-rail main #diaryDatebar,body.sg-right-rail main header{width:100%!important}
+body.sg-right-rail .sg-dock{right:var(--sg-rail-space)!important}
+body.sg-right-rail:has(#sgFairyFull:not([hidden])) #sgRightRail{visibility:hidden;pointer-events:none}
+@media (max-height:480px) and (orientation:landscape){body.sg-right-rail #sgRightRail>#sgFairy{overflow-y:auto!important}body.sg-right-rail #sgPlayFriends{margin:0}#sgFriendFace{max-height:32px;font-size:24px;aspect-ratio:auto}body.sg-right-rail #sgFairyControls>button,body.sg-right-rail #sgVoiceToggle{min-height:27px;font-size:11px}#sgPlayClock{font-size:14px}#sgPlayMessage{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#sgPlaySprite{animation:none}}
+</style>
+<script id="sg-v1715-playground">(()=>{
+const init=()=>{
+ const $=id=>document.getElementById(id),p=$('sgFairy'),c=$('sgFairyControls'),rail=$('sgRightRail');if(!p||!c||!rail||$('sgPlayStage'))return;
+ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+ const settings=read('sg_memo_playground_v1715',{voice:false,friend:0,hidden:false});
+ const clock=document.createElement('div');clock.id='sgPlayClock';clock.innerHTML='<span id="sgPlayTime"></span><span id="sgPlayConnection"></span>';
+ const stage=document.createElement('div');stage.id='sgPlayStage';stage.innerHTML='<button type="button" id="sgPlaySprite" aria-label="소미 요정">🧚‍♀️</button><span id="sgPlayMessage">파이팅!</span>';
+ c.before(clock,stage);
+ $('sgFairyPick').textContent='사진 선택';$('sgFairyRandom').textContent='랜덤 사진';
+ const voice=document.createElement('button');voice.id='sgVoiceToggle';voice.type='button';voice.textContent='🔊 음성 설정';c.after(voice);
+ const voiceBox=document.createElement('div');voiceBox.id='sgPlayVoice';voiceBox.hidden=true;voiceBox.innerHTML='<label><input type="checkbox" id="sgPlaySpeak"> 음성 켜기</label><button type="button" id="sgPlayTest">음성 테스트</button>';voice.after(voiceBox);
+ const friends=document.createElement('div');friends.id='sgPlayFriends';friends.innerHTML='<button type="button" id="sgFriendToggle"></button><div id="sgFriendBody"><div id="sgFriendFace" role="img" aria-label="친구 캐릭터"></div><button type="button" id="sgFriendNext">💕 친구 바꾸기</button></div>';voiceBox.after(friends);
+ const emojis=['🐰','🐻','🐱','🐥','🦊','🦄'];const phrases=['파이팅!','힘내세요!','좋은 하루!','잘하고 있어요!'];
+ function save(){write('sg_memo_playground_v1715',settings)}
+ function speak(t,force=false){if((settings.voice||force)&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}catch(_){}}}
+ function friend(){ $('sgFriendFace').textContent=emojis[(Number(settings.friend)||0)%emojis.length];$('sgFriendBody').hidden=!!settings.hidden;$('sgFriendToggle').textContent=settings.hidden?'친구들 보이기':'친구들 숨기기';}
+ $('sgFriendNext').onclick=()=>{settings.friend=((Number(settings.friend)||0)+1)%emojis.length;save();friend()};
+ $('sgFriendToggle').onclick=()=>{settings.hidden=!settings.hidden;save();friend()};
+ $('sgPlaySpeak').checked=!!settings.voice;$('sgPlaySpeak').onchange=e=>{settings.voice=e.target.checked;save();if(!settings.voice&&'speechSynthesis'in window)speechSynthesis.cancel()};
+ $('sgPlayTest').onclick=()=>speak('상근 대장님, 파이팅!',true);
+ voice.onclick=()=>{voiceBox.hidden=!voiceBox.hidden};
+ $('sgPlaySprite').onclick=()=>{const t=phrases[Math.floor(Math.random()*phrases.length)];$('sgPlayMessage').textContent=t;speak(t)};
+ function updateClock(){const d=new Date();$('sgPlayTime').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('sgPlayConnection').textContent=navigator.onLine?'◉ 온라인':'○ 오프라인'}
+ updateClock();setInterval(updateClock,15000);window.addEventListener('online',updateClock);window.addEventListener('offline',updateClock);friend();
+ if(navigator.getBattery)navigator.getBattery().then(b=>{const sync=()=>{$('sgPlayConnection').textContent=(navigator.onLine?'◉ 온라인':'○ 오프라인')+' · '+Math.round(b.level*100)+'%'};sync();b.addEventListener('levelchange',sync)}).catch(()=>{});
+ let wasWide=false;function layout(){const wide=document.body.classList.contains('sg-right-rail');if(wide){c.hidden=false;p.classList.add('expanded');p.classList.remove('sg-fairy-moved');}else if(wasWide){c.hidden=true;p.classList.remove('expanded')}wasWide=wide}
+ new MutationObserver(layout).observe(document.body,{attributes:true,attributeFilter:['class']});layout();
+ const bar=document.querySelector('#sgV176Bar [data-action="fairy"]');if(bar){const old=bar.onclick;bar.onclick=()=>{if(document.body.classList.contains('sg-right-rail')){$('sgPlaySprite').click()}else old?.()}}
+ const fullActions=document.querySelector('#sgFairyFull .sgFairyFullActions');if(fullActions){const del=document.createElement('button');del.type='button';del.textContent='사진 삭제';del.onclick=()=>$('sgFairyClear').click();fullActions.insertBefore(del,$('sgFairyFullClose'));}
+ const v=$('sgMemoVersion');if(v)v.textContent='v1.7.15';const log=$('sgMemoVersionLog');if(log){const row=document.createElement('p');row.textContent='v1.7.15 · 포스트잇형 오른쪽 소미 놀이터 · 사진 감상 · 음성 · 친구';log.prepend(row)}
+};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();</script>
 </body></html>
