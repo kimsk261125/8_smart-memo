@@ -726,7 +726,42 @@ function open(){const p=panel(),f=p.querySelector('#sgSafeBackupFile'),st=p.quer
  }
 function wire(){document.querySelectorAll('button').forEach(b=>{const t=(b.textContent||'').trim();if(t==='🔄 복원'||t==='복원'||t==='📦 백업 복원'){b.onclick=e=>{e.preventDefault();e.stopPropagation();open()}}});const v=document.querySelector('header .sub');if(v)v.textContent=v.textContent.replace(/v1\.5\.9|v1\.5\.1/g,'v1.7.8');const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.8';const bar=document.getElementById('sgV176Bar');if(bar){const n=bar.querySelector('[data-action="version"]');if(n)n.textContent='메모 v1.7.8'}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();window.addEventListener('pageshow',wire);
-})();</script></body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
+})();</script>
+<!-- v1.7.9: restore visible drawing controls; no changes to localStorage/IndexedDB -->
+<style id="sg-v179-tools-restored">
+/* Compact-mode rules in v1.7.4 hid color, thickness and paper controls. */
+body.sg-compact-writing #editView .sg-memo-full-tools>.toolbar,
+body.sg-compact-writing #editView .sg-memo-normal-tools>.toolbar,
+body.sg-compact-writing #editView .drawpanel>.toolbar,
+body.sg-compact-writing .sg-dock>.toolbar{display:flex!important;visibility:visible!important;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;max-width:100%;min-height:42px;padding:5px 3px!important}
+body.sg-compact-writing #editView .sg-memo-full-tools>.toolbar>*,
+body.sg-compact-writing #editView .sg-memo-normal-tools>.toolbar>*,
+body.sg-compact-writing #editView .drawpanel>.toolbar>*,
+body.sg-compact-writing .sg-dock>.toolbar>*{flex:0 0 auto}
+body.sg-compact-writing #editView .toolbar #penColor,
+body.sg-compact-writing #editView .toolbar #penSize,
+body.sg-compact-writing #editView .toolbar #paperType,
+body.sg-compact-writing #editView .toolbar #paperSpacing,
+body.sg-compact-writing #editView .toolbar #inputMode{visibility:visible!important}
+body.sg-compact-writing #editView .toolbar label,
+body.sg-compact-writing #editView .toolbar #eraserOptions,
+body.sg-compact-writing #editView .toolbar .page-jump,
+body.sg-compact-writing #editView .toolbar button[onclick="clearDrawing()"],
+body.sg-compact-writing #editView .toolbar button[onclick="removePage()"]{display:inline-flex!important;align-items:center;gap:4px}
+body.sg-compact-writing #editView .toolbar #eraserOptions[style*="display: none"],
+body.sg-compact-writing #editView .toolbar #eraserOptions[style*="display:none"]{display:none!important}
+body.sg-compact-writing #editView .sg-memo-full-tools{display:block!important}
+body.sg-compact-writing #editView .sg-memo-full-tools:empty{display:none!important}
+body.sg-compact-writing #editView .sg-memo-normal-tools{display:none!important}
+body.sg-compact-writing.sg-memo-normal #editView .sg-memo-normal-tools{display:flex!important}
+body.sg-compact-writing.sg-memo-normal #editView .sg-memo-full-tools{display:none!important}
+body.sg-compact-writing #editView .toolbar input[type=color]{width:42px!important;height:34px!important}
+body.sg-compact-writing #editView .toolbar input[type=range]{width:90px!important}
+body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width:155px}
+#sgMemoVersion{white-space:nowrap}
+</style>
+<script id="sg-v179-version">(()=>{const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.9';const t=document.getElementById('sgCompactToggle');if(t)t.textContent='⚙ 도구 표시';})();</script>
+</body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
 })();
