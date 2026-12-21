@@ -1459,6 +1459,52 @@ function ensure(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure,{once:true});else ensure();
 window.addEventListener('pageshow',ensure);
 })();</script>
+
+<!-- v1.7.7: saved-record list repair; no localStorage writes -->
+<style id="sg-v177-list-style">
+#sgSavedRecords{position:fixed;inset:0;z-index:2147483200;background:#fff7fb;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 28px);color:#40343b}
+#sgSavedRecords[hidden]{display:none!important}
+#sgSavedRecords .sg-head{position:sticky;top:0;background:#fff7fb;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 12px;border-bottom:1px solid #e7bfd0}
+#sgSavedRecords .sg-head strong{font-size:19px;margin-right:auto}
+#sgSavedRecords input{max-width:420px;margin:10px 0}
+#sgSavedRecords .sg-item{display:block;width:100%;text-align:left;background:white;border:1px solid #e9c9d8;margin:7px 0;padding:13px;border-radius:12px}
+#sgSavedRecords .sg-item small{display:block;margin-top:4px;color:#806b76}
+#sgSavedRecords .sg-item span{display:block;margin-top:5px;font-size:12px;font-weight:400}
+</style>
+<script id="sg-v177-list-script">(()=>{
+'use strict';
+function showSavedRecords(){
+ let overlay=document.getElementById('sgSavedRecords');
+ if(!overlay){overlay=document.createElement('section');overlay.id='sgSavedRecords';overlay.setAttribute('aria-label','저장된 메모 불러오기');document.body.appendChild(overlay)}
+ overlay.hidden=false;
+ const build=(q='')=>{
+  overlay.replaceChildren();
+  const head=document.createElement('div');head.className='sg-head';
+  const title=document.createElement('strong');title.textContent='📂 저장된 메모 · 일일 기록';
+  const close=document.createElement('button');close.type='button';close.textContent='✕ 닫기';close.onclick=()=>overlay.hidden=true;
+  head.append(title,close);overlay.append(head);
+  const search=document.createElement('input');search.type='search';search.placeholder='🔎 제목 · 내용 · 날짜 검색';search.value=q;overlay.append(search);
+  const results=document.createElement('div');overlay.append(results);
+  const entries=[];
+  try{for(const m of memos){if(m&&m.id)entries.push({type:'memo',key:m.id,title:m.title||'제목 없음',detail:(m.content||'').slice(0,100),date:m.updated||''})}}catch(e){}
+  try{for(const [date,d] of Object.entries(diary.days||{})){if(d&&((d.content||'').trim()||(d.pages||[]).some(Boolean)))entries.push({type:'daily',key:date,title:date+' 일일 필기',detail:(d.content||'').slice(0,100),date})}}catch(e){}
+  entries.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  function filter(value){results.replaceChildren();const matched=entries.filter(x=>(x.title+' '+x.detail).toLowerCase().includes(value.trim().toLowerCase()));if(!matched.length){const p=document.createElement('p');p.textContent=entries.length?'검색 결과가 없습니다.':'이 앱의 현재 저장 공간에서 메모를 찾지 못했습니다. 다른 기기·브라우저·파일 위치에 저장된 기록은 자동으로 나타나지 않습니다. 기존 앱이나 백업 파일을 삭제하지 마세요.';results.append(p)}
+   for(const x of matched){const b=document.createElement('button');b.type='button';b.className='sg-item';const strong=document.createElement('strong');strong.textContent=(x.type==='daily'?'📅 ':'📝 ')+x.title;const small=document.createElement('small');small.textContent=x.type==='daily'?'일일 기록':'일반 메모';const span=document.createElement('span');span.textContent=x.detail;b.append(strong,small,span);b.onclick=()=>{overlay.hidden=true;if(x.type==='daily'){diaryDate=x.key;diarySwitch('daily')}else openMemo(x.key)};results.append(b)}
+  }
+  search.oninput=()=>filter(search.value);filter(q);search.focus();
+ };
+ build();
+}
+window.sgShowSavedRecords=showSavedRecords;
+function attach(){
+ document.querySelectorAll('button').forEach(b=>{const label=(b.textContent||'').trim();if(label.includes('불러오기')&&!label.includes('포스트잇')){b.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();showSavedRecords()}}});
+ const version=document.getElementById('sgMemoVersion');if(version)version.textContent='v1.7.7';
+ const bar=document.getElementById('sgV176Bar');if(bar){const v=bar.querySelector('[data-action="version"]');if(v)v.textContent='메모 v1.7.7';}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach();
+window.addEventListener('pageshow',attach);
+})();</script>
 </body></html>
 
 <!-- v1.7.1: edge-to-edge fairy photo + move overlapping top navigation into right rail -->
