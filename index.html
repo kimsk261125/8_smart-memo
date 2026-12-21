@@ -717,17 +717,17 @@ window.addEventListener('pageshow',ensure);
 <script id="sg-v178-safe-import">(()=>{
 'use strict';
 const key='sg_smart_diary_v1',memoKey='sg_smart_memo_v1';
-function panel(){let p=document.getElementById('sgRestorePanel');if(p)return p;p=document.createElement('section');p.id='sgRestorePanel';p.hidden=true;p.innerHTML='<div class="inner"><h2>📦 안전 백업 가져오기 · v1.7.8</h2><p>기존 기록은 유지하고, 백업에 있는 기록을 추가합니다. 동일 날짜에 기존 기록이 있으면 덮어쓰지 않습니다.</p><input type="file" id="sgSafeBackupFile" accept=".json,application/json"><div class="status" id="sgSafeStatus">백업 JSON 파일을 선택하세요.</div><button type="button" id="sgSafeImport" disabled>검사 후 추가 복원</button><button type="button" id="sgSafeClose">닫기</button><p>파일 앱에서 읽기 오류가 나면 ‘나의 iPhone/듀오’의 다운로드 폴더에 파일을 복사한 뒤 다시 선택하세요.</p></div>';document.body.append(p);p.querySelector('#sgSafeClose').onclick=()=>p.hidden=true;return p}
+function panel(){let p=document.getElementById('sgRestorePanel');if(p)return p;p=document.createElement('section');p.id='sgRestorePanel';p.hidden=true;p.innerHTML='<div class="inner"><h2>📦 안전 백업 가져오기 · v1.7.10</h2><p>기존 기록은 유지하고, 백업에 있는 기록을 추가합니다. 동일 날짜에 기존 기록이 있으면 덮어쓰지 않습니다.</p><input type="file" id="sgSafeBackupFile" accept=".json,application/json"><div class="status" id="sgSafeStatus">백업 JSON 파일을 선택하세요.</div><button type="button" id="sgSafeImport" disabled>검사 후 추가 복원</button><button type="button" id="sgSafeClose">닫기</button><p>파일 앱에서 읽기 오류가 나면 ‘나의 iPhone/듀오’의 다운로드 폴더에 파일을 복사한 뒤 다시 선택하세요.</p></div>';document.body.append(p);p.querySelector('#sgSafeClose').onclick=()=>p.hidden=true;return p}
 let candidate=null;
 async function readBackup(file){try{return await file.text()}catch(e){return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('파일 읽기 실패'));reader.readAsText(file,'UTF-8')})}}
 function validDay(d){return d&&typeof d==='object'&&Array.isArray(d.pages)&&d.pages.every(p=>p===null||typeof p==='string')}
 function open(){const p=panel(),f=p.querySelector('#sgSafeBackupFile'),st=p.querySelector('#sgSafeStatus'),go=p.querySelector('#sgSafeImport');p.hidden=false;f.value='';candidate=null;go.disabled=true;st.textContent='백업 JSON 파일을 선택하세요.';f.onchange=async()=>{candidate=null;go.disabled=true;const file=f.files?.[0];if(!file)return;st.textContent='파일 검사 중…';try{const data=JSON.parse(await readBackup(file));if(data.app!=='sg-smart-diary'||!data.diary||typeof data.diary.days!=='object'||!Array.isArray(data.memos))throw Error('스마트 다이어리 백업 형식이 아닙니다.');const days=Object.entries(data.diary.days);if(!days.every(([date,d])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&validDay(d)))throw Error('날짜별 필기 자료 형식 오류');candidate=data;st.textContent='파일 검사 통과!\n일일 기록 '+days.length+'일 / 일반 메모 '+data.memos.length+'개\n기존 데이터는 덮어쓰지 않고 추가합니다.';go.disabled=false}catch(e){st.textContent='읽기/검사 실패: '+e.message+'\n파일을 기기 내부 다운로드 폴더로 복사해 다시 시도하세요.'}};
  go.onclick=()=>{if(!candidate)return;const days=candidate.diary.days;let currentDiary,currentMemos;try{currentDiary=JSON.parse(localStorage.getItem(key)||'null')||{cover:{title:'',affiliation:'',name:''},notes:{},days:{}};currentMemos=JSON.parse(localStorage.getItem(memoKey)||'[]');if(!Array.isArray(currentMemos))throw Error('기존 메모 저장 구조를 읽을 수 없습니다.');}catch(e){st.textContent='기존 데이터 읽기 실패: '+e.message;return}const merged=JSON.parse(JSON.stringify(currentDiary));merged.days=merged.days||{};merged.notes=merged.notes||{};let added=0,skipped=0;for(const [date,d] of Object.entries(days)){if(Object.prototype.hasOwnProperty.call(merged.days,date)){skipped++;continue}merged.days[date]=d;added++}const ids=new Set(currentMemos.map(m=>m.id));const extra=candidate.memos.filter(m=>m&&typeof m.id==='string'&&!ids.has(m.id));const nextMemos=currentMemos.concat(extra);if(!confirm('일일 기록 '+added+'일, 일반 메모 '+extra.length+'개를 추가할까요?\n기존 날짜 '+skipped+'일은 변경하지 않습니다.'))return;const oldDiary=localStorage.getItem(key),oldMemo=localStorage.getItem(memoKey);try{localStorage.setItem(key,JSON.stringify(merged));localStorage.setItem(memoKey,JSON.stringify(nextMemos));if(typeof diary!=='undefined')diary=merged;if(typeof memos!=='undefined')memos=nextMemos;st.textContent='추가 복원 완료! 일일 '+added+'일, 일반 메모 '+extra.length+'개.\n닫기 후 📂 불러오기에서 확인하세요.';go.disabled=true;}catch(e){try{if(oldDiary===null)localStorage.removeItem(key);else localStorage.setItem(key,oldDiary);if(oldMemo===null)localStorage.removeItem(memoKey);else localStorage.setItem(memoKey,oldMemo)}catch(_){}st.textContent='저장 실패: '+e.message+'\n기존 데이터 보존을 시도했습니다. 백업 파일을 유지하세요.'}}
  }
-function wire(){document.querySelectorAll('button').forEach(b=>{const t=(b.textContent||'').trim();if(t==='🔄 복원'||t==='복원'||t==='📦 백업 복원'){b.onclick=e=>{e.preventDefault();e.stopPropagation();open()}}});const v=document.querySelector('header .sub');if(v)v.textContent=v.textContent.replace(/v1\.5\.9|v1\.5\.1/g,'v1.7.8');const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.8';const bar=document.getElementById('sgV176Bar');if(bar){const n=bar.querySelector('[data-action="version"]');if(n)n.textContent='메모 v1.7.8'}}
+function wire(){document.querySelectorAll('button').forEach(b=>{const t=(b.textContent||'').trim();if(t==='🔄 복원'||t==='복원'||t==='📦 백업 복원'){b.onclick=e=>{e.preventDefault();e.stopPropagation();open()}}});const v=document.querySelector('header .sub');if(v)v.textContent=v.textContent.replace(/v1\.5\.9|v1\.5\.1/g,'v1.7.10');const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.10';const bar=document.getElementById('sgV176Bar');if(bar){const n=bar.querySelector('[data-action="version"]');if(n)n.textContent='메모 v1.7.10'}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();window.addEventListener('pageshow',wire);
 })();</script>
-<!-- v1.7.9: restore visible drawing controls; no changes to localStorage/IndexedDB -->
+<!-- v1.7.10: restore visible drawing controls; no changes to localStorage/IndexedDB -->
 <style id="sg-v179-tools-restored">
 /* Compact-mode rules in v1.7.4 hid color, thickness and paper controls. */
 body.sg-compact-writing #editView .sg-memo-full-tools>.toolbar,
@@ -760,7 +760,24 @@ body.sg-compact-writing #editView .toolbar input[type=range]{width:90px!importan
 body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width:155px}
 #sgMemoVersion{white-space:nowrap}
 </style>
-<script id="sg-v179-version">(()=>{const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.9';const t=document.getElementById('sgCompactToggle');if(t)t.textContent='⚙ 도구 표시';})();</script>
+<script id="sg-v179-version">(()=>{const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.10';const t=document.getElementById('sgCompactToggle');if(t)t.textContent='⚙ 도구 표시';})();</script>
+
+<style id="sg-fairy-v1710">
+/* Keep the fairy available and allow the right-hand workspace on Duo. */
+#sgFairy{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#sgFairyFull[hidden]{display:none!important}
+@media(min-width:900px) and (orientation:landscape){#sgFairy:not(.sg-fairy-moved){right:12px!important;top:75px!important;bottom:auto!important}}
+</style>
+<script id="sg-fairy-v1710-script">(()=>{
+function fix(){const fairy=document.getElementById('sgFairy');if(!fairy)return;
+ fairy.hidden=false;
+ const toggle=document.getElementById('sgFairyToggle');if(toggle){toggle.setAttribute('aria-label','소미 놀이터 열기 또는 닫기');}
+ const version=document.getElementById('sgMemoVersion');if(version)version.textContent='v1.7.10';
+ document.querySelectorAll('[data-action="version"]').forEach(e=>e.textContent='메모 v1.7.10');
+ document.querySelectorAll('header .sub').forEach(e=>e.textContent=e.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.10'));
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+})();</script>
 </body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
@@ -1508,7 +1525,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('pageshow',ensure);
 })();</script>
 
-<!-- v1.7.7: saved-record list repair; no localStorage writes -->
+<!-- v1.7.10: saved-record list repair; no localStorage writes -->
 <style id="sg-v177-list-style">
 #sgSavedRecords{position:fixed;inset:0;z-index:2147483200;background:#fff7fb;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 28px);color:#40343b}
 #sgSavedRecords[hidden]{display:none!important}
@@ -1547,11 +1564,28 @@ function showSavedRecords(){
 window.sgShowSavedRecords=showSavedRecords;
 function attach(){
  document.querySelectorAll('button').forEach(b=>{const label=(b.textContent||'').trim();if(label.includes('불러오기')&&!label.includes('포스트잇')){b.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();showSavedRecords()}}});
- const version=document.getElementById('sgMemoVersion');if(version)version.textContent='v1.7.7';
- const bar=document.getElementById('sgV176Bar');if(bar){const v=bar.querySelector('[data-action="version"]');if(v)v.textContent='메모 v1.7.7';}
+ const version=document.getElementById('sgMemoVersion');if(version)version.textContent='v1.7.10';
+ const bar=document.getElementById('sgV176Bar');if(bar){const v=bar.querySelector('[data-action="version"]');if(v)v.textContent='메모 v1.7.10';}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach();
 window.addEventListener('pageshow',attach);
+})();</script>
+
+<style id="sg-fairy-v1710">
+/* Keep the fairy available and allow the right-hand workspace on Duo. */
+#sgFairy{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#sgFairyFull[hidden]{display:none!important}
+@media(min-width:900px) and (orientation:landscape){#sgFairy:not(.sg-fairy-moved){right:12px!important;top:75px!important;bottom:auto!important}}
+</style>
+<script id="sg-fairy-v1710-script">(()=>{
+function fix(){const fairy=document.getElementById('sgFairy');if(!fairy)return;
+ fairy.hidden=false;
+ const toggle=document.getElementById('sgFairyToggle');if(toggle){toggle.setAttribute('aria-label','소미 놀이터 열기 또는 닫기');}
+ const version=document.getElementById('sgMemoVersion');if(version)version.textContent='v1.7.10';
+ document.querySelectorAll('[data-action="version"]').forEach(e=>e.textContent='메모 v1.7.10');
+ document.querySelectorAll('header .sub').forEach(e=>e.textContent=e.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.10'));
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();</script>
 </body></html>
 
