@@ -1361,7 +1361,7 @@ let startup=setTimeout(()=>{if(diaryTab==='cover'&&!['INPUT','TEXTAREA','CANVAS'
  function restoreFairy(){
   const p=document.getElementById('sgFairy');
   if(!p)return;
-  if(p.parentElement!==document.body)document.body.appendChild(p);
+  if(p.parentElement!==document.body&&!p.closest('#sgRightRail'))document.body.appendChild(p);
   p.hidden=false;p.removeAttribute('hidden');
   p.style.setProperty('display','block','important');
   p.style.setProperty('visibility','visible','important');
@@ -1473,12 +1473,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Photo viewer occupies the complete device viewport without a reserved side gutter. */
 #sgFairyFull{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;max-width:none!important;transform:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important;}
 #sgFairyFull>img{width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;}
-/* In landscape editing view, move the tab/menu strip into the reserved right-side space. */
-@media (min-width:750px) and (orientation:landscape){
- body.sg-memo-editing:not(.sg-memo-normal) #diaryNav{position:fixed!important;right:8px!important;left:auto!important;top:190px!important;bottom:12px!important;width:158px!important;max-height:calc(100dvh - 205px)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;overflow-x:hidden!important;overflow-y:auto!important;padding:7px!important;background:rgba(255,248,252,.97)!important;border:1px solid #d8a6c7!important;border-radius:12px!important;box-shadow:0 2px 10px #0002!important;z-index:109!important;}
- body.sg-memo-editing:not(.sg-memo-normal) #diaryNav button{width:100%!important;min-height:38px!important;white-space:normal!important;text-align:center!important;flex:0 0 auto!important;}
- body.sg-memo-editing:not(.sg-memo-normal) main,body.sg-memo-editing:not(.sg-memo-normal) #diaryPane{margin-right:174px!important;}
-}
 @media (max-width:749px),(orientation:portrait){
  #sgFairyFull{inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;}
  #sgFairyFull>img{width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;object-fit:cover!important;}
@@ -1661,7 +1655,7 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  const finalize=()=>{
   const bar=document.getElementById('sgV176Bar'),head=document.querySelector('.sg-memo-header');
   if(bar&&head&&bar.parentNode!==head)head.append(bar);
-  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.11';
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.12';
   const button=bar?.querySelector('[data-action="fairy"]');
   if(button)button.onclick=()=>{
    const panel=document.getElementById('sgFairy'),controls=document.getElementById('sgFairyControls');
@@ -1677,5 +1671,54 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finalize,{once:true});else finalize();
  window.addEventListener('pageshow',finalize);
+})();</script>
+<style id="sg-memo-v1712-right">
+#sgRightRail[hidden]{display:none!important}
+body.sg-right-rail{--sg-rail-width:clamp(112px,15vw,162px);--sg-rail-right:max(8px,env(safe-area-inset-right,0px));--sg-rail-space:calc(var(--sg-rail-width) + var(--sg-rail-right) + 8px)}
+body.sg-right-rail #sgRightRail{position:fixed;inset:max(8px,env(safe-area-inset-top,0px)) var(--sg-rail-right) max(8px,env(safe-area-inset-bottom,0px)) auto;
+ width:var(--sg-rail-width);display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;z-index:120;scrollbar-width:thin}
+body.sg-right-rail.sg-memo-editing #sgRightRail>#sgFairy,
+body.sg-right-rail.sg-memo-editing #sgRightRail>#diaryNav{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;flex:0 0 auto;box-shadow:none!important}
+body.sg-right-rail #sgRightRail>#sgFairy{padding:5px;overflow:visible!important;border-radius:10px}
+body.sg-right-rail #sgRightRail #sgFairyToggle{display:block;width:100%;min-height:34px}
+body.sg-right-rail #sgRightRail #sgFairyDrag{display:none!important}
+body.sg-right-rail #sgRightRail #sgFairyControls{max-height:40dvh;padding-block:4px}
+body.sg-right-rail #sgRightRail>#diaryNav{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:5px!important;border:1px solid #edc8d9;border-radius:10px;overflow:visible!important}
+body.sg-right-rail #sgRightRail>#diaryNav button{width:100%;min-height:35px;padding:4px 3px;white-space:normal;font-size:12px;}
+body.sg-right-rail.sg-memo-editing main,
+body.sg-right-rail.sg-memo-editing #diaryPane,
+body.sg-right-rail.sg-memo-editing #diaryDatebar{width:calc(100% - var(--sg-rail-space))!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+body.sg-right-rail.sg-memo-editing.sg-writing-top .sg-dock{right:var(--sg-rail-space)!important}
+body.sg-right-rail.sg-memo-editing #editView,body.sg-right-rail.sg-memo-editing #editView .drawpanel{min-width:0;max-width:100%}
+body.sg-right-rail:has(#sgFairyFull:not([hidden])) #sgRightRail{visibility:hidden;pointer-events:none}
+</style>
+<script id="sg-memo-v1712-right-script">(()=>{
+ 'use strict';
+ function init(){
+  if(document.getElementById('sgRightRail'))return;
+  const body=document.body,nav=document.getElementById('diaryNav'),fairy=document.getElementById('sgFairy');
+  if(!nav||!fairy)return;
+  const navSlot=document.createComment('diary navigation normal position'),fairySlot=document.createComment('playground normal position');
+  nav.before(navSlot);fairy.before(fairySlot);
+  const rail=document.createElement('aside');rail.id='sgRightRail';rail.hidden=true;rail.setAttribute('aria-label','오른쪽 목차와 소미 놀이터');
+  body.append(rail);
+  const wide=matchMedia('(min-width:640px) and (orientation:landscape)');
+  function sync(){
+   const on=wide.matches&&body.classList.contains('sg-memo-editing')&&!body.classList.contains('sg-memo-normal');
+   if(body.classList.contains('sg-right-rail')!==on)body.classList.toggle('sg-right-rail',on);
+   if(on){
+    if(fairy.parentNode!==rail||nav.parentNode!==rail)rail.append(fairy,nav);
+    rail.hidden=false;
+   }else{
+    rail.hidden=true;
+    if(nav.parentNode===rail)navSlot.after(nav);
+    if(fairy.parentNode===rail)fairySlot.after(fairy);
+   }
+  }
+  if(wide.addEventListener)wide.addEventListener('change',sync);else wide.addListener?.(sync);
+  new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pageshow',sync);sync();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();</script>
 </body></html>
