@@ -692,6 +692,27 @@ body.sg-writing-top .sg-dock{position:fixed;left:0;right:0;bottom:0;z-index:90;b
 body:has(#sgFairyFull:not([hidden])) #sgFairy{visibility:hidden!important;pointer-events:none!important}
 </style>
 
+
+<!-- v1.7.6: visible version and direct access; no storage migration -->
+<style id="sg-v176-fix">
+#sgV176Bar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 5px);left:8px;z-index:2147482999;display:flex;gap:5px;align-items:center;max-width:calc(100vw - 16px)}
+#sgV176Bar button{font-size:11px;padding:6px 8px;min-height:30px;border:1px solid #dca5bf;background:#fff2f8;color:#613751;box-shadow:0 2px 7px #0002}
+#sgFairy{z-index:2147483000!important}
+#sgFieldsToggle{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="sg-v176-fix-script">(()=>{
+'use strict';
+function ensure(){
+ const headerVersion=document.getElementById('sgMemoVersion');if(headerVersion)headerVersion.textContent='v1.7.6';
+ let bar=document.getElementById('sgV176Bar');if(!bar){bar=document.createElement('div');bar.id='sgV176Bar';document.body.append(bar)}
+ if(!bar.querySelector('[data-action="version"]')){const b=document.createElement('button');b.dataset.action='version';b.type='button';b.textContent='메모 v1.7.6';b.onclick=()=>alert('스마트 메모 v1.7.6\n추가 입력·요정 놀이터 접근 복구\n기존 메모와 사진 데이터 유지');bar.append(b)}
+ if(!bar.querySelector('[data-action="fairy"]')){const b=document.createElement('button');b.dataset.action='fairy';b.type='button';b.textContent='🧚 소미 놀이터';b.onclick=()=>{const p=document.getElementById('sgFairy');if(!p){alert('요정 놀이터 초기화에 실패했습니다. 파일을 다시 열어주세요.');return}p.hidden=false;p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');p.style.setProperty('left','auto','important');p.style.setProperty('top','auto','important');p.style.setProperty('right','8px','important');p.style.setProperty('bottom','calc(env(safe-area-inset-bottom,0px) + 18vh)','important');p.classList.remove('sg-fairy-moved');const c=document.getElementById('sgFairyControls');if(c)c.hidden=false;p.classList.add('expanded')};bar.append(b)}
+ const panel=document.querySelector('#editView .drawpanel');const heading=panel?.querySelector('.drawing-heading');
+ if(heading&&!document.getElementById('sgFieldsToggle')){const b=document.createElement('button');b.type='button';b.id='sgFieldsToggle';b.textContent='▸ 추가 입력';b.onclick=()=>{const open=document.body.classList.toggle('sg-fields-expanded');b.textContent=open?'▾ 추가 입력 접기':'▸ 추가 입력'};heading.append(b)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure,{once:true});else ensure();
+window.addEventListener('pageshow',ensure);
+})();</script>
 </body></html>');w.document.close();w.onload=()=>w.print();}catch(e){alert('PDF 출력 준비 실패: '+e.message)}}
  updateDock();choose('pen');
  document.querySelector('header .sub').textContent='v1.5.9 · 자유형 올가미 · 선택 이동 · 위치 지정 붙여넣기';
@@ -1417,6 +1438,27 @@ let startup=setTimeout(()=>{if(diaryTab==='cover'&&!['INPUT','TEXTAREA','CANVAS'
 body:has(#sgFairyFull:not([hidden])) #sgFairy{visibility:hidden!important;pointer-events:none!important}
 </style>
 
+
+<!-- v1.7.6: visible version and direct access; no storage migration -->
+<style id="sg-v176-fix">
+#sgV176Bar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 5px);left:8px;z-index:2147482999;display:flex;gap:5px;align-items:center;max-width:calc(100vw - 16px)}
+#sgV176Bar button{font-size:11px;padding:6px 8px;min-height:30px;border:1px solid #dca5bf;background:#fff2f8;color:#613751;box-shadow:0 2px 7px #0002}
+#sgFairy{z-index:2147483000!important}
+#sgFieldsToggle{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="sg-v176-fix-script">(()=>{
+'use strict';
+function ensure(){
+ const headerVersion=document.getElementById('sgMemoVersion');if(headerVersion)headerVersion.textContent='v1.7.6';
+ let bar=document.getElementById('sgV176Bar');if(!bar){bar=document.createElement('div');bar.id='sgV176Bar';document.body.append(bar)}
+ if(!bar.querySelector('[data-action="version"]')){const b=document.createElement('button');b.dataset.action='version';b.type='button';b.textContent='메모 v1.7.6';b.onclick=()=>alert('스마트 메모 v1.7.6\n추가 입력·요정 놀이터 접근 복구\n기존 메모와 사진 데이터 유지');bar.append(b)}
+ if(!bar.querySelector('[data-action="fairy"]')){const b=document.createElement('button');b.dataset.action='fairy';b.type='button';b.textContent='🧚 소미 놀이터';b.onclick=()=>{const p=document.getElementById('sgFairy');if(!p){alert('요정 놀이터 초기화에 실패했습니다. 파일을 다시 열어주세요.');return}p.hidden=false;p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');p.style.setProperty('left','auto','important');p.style.setProperty('top','auto','important');p.style.setProperty('right','8px','important');p.style.setProperty('bottom','calc(env(safe-area-inset-bottom,0px) + 18vh)','important');p.classList.remove('sg-fairy-moved');const c=document.getElementById('sgFairyControls');if(c)c.hidden=false;p.classList.add('expanded')};bar.append(b)}
+ const panel=document.querySelector('#editView .drawpanel');const heading=panel?.querySelector('.drawing-heading');
+ if(heading&&!document.getElementById('sgFieldsToggle')){const b=document.createElement('button');b.type='button';b.id='sgFieldsToggle';b.textContent='▸ 추가 입력';b.onclick=()=>{const open=document.body.classList.toggle('sg-fields-expanded');b.textContent=open?'▾ 추가 입력 접기':'▸ 추가 입력'};heading.append(b)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure,{once:true});else ensure();
+window.addEventListener('pageshow',ensure);
+})();</script>
 </body></html>
 
 <!-- v1.7.1: edge-to-edge fairy photo + move overlapping top navigation into right rail -->
