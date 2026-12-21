@@ -1671,7 +1671,7 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  const finalize=()=>{
   const bar=document.getElementById('sgV176Bar'),head=document.querySelector('.sg-memo-header');
   if(bar&&head&&bar.parentNode!==head)head.append(bar);
-  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.15';
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.16';
   const button=bar?.querySelector('[data-action="fairy"]');
   if(button)button.onclick=()=>{
    const panel=document.getElementById('sgFairy'),controls=document.getElementById('sgFairyControls');
@@ -1756,10 +1756,10 @@ body.sg-right-rail #sgRightRail #sgFairyToggle{width:100%;margin:0}
 </style>
 <script id="sg-memo-v1714-release">(()=>{
  const update=()=>{
-  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.15';
+  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.16';
   const log=document.getElementById('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1714"]')){const p=document.createElement('p');p.dataset.release='1714';p.textContent='v1.7.14 · 2026-12-22 · 가로 전체화면 오른쪽 목차 상단 · 놀이터 하단 고정 및 위로 펼치기';log.prepend(p);}
-  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.15';
-  const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.15');
+  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.16';
+  const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.16');
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});else update();
  window.addEventListener('pageshow',update);
@@ -1830,8 +1830,36 @@ const init=()=>{
  new MutationObserver(layout).observe(document.body,{attributes:true,attributeFilter:['class']});layout();
  const bar=document.querySelector('#sgV176Bar [data-action="fairy"]');if(bar){const old=bar.onclick;bar.onclick=()=>{if(document.body.classList.contains('sg-right-rail')){$('sgPlaySprite').click()}else old?.()}}
  const fullActions=document.querySelector('#sgFairyFull .sgFairyFullActions');if(fullActions){const del=document.createElement('button');del.type='button';del.textContent='사진 삭제';del.onclick=()=>$('sgFairyClear').click();fullActions.insertBefore(del,$('sgFairyFullClose'));}
- const v=$('sgMemoVersion');if(v)v.textContent='v1.7.15';const log=$('sgMemoVersionLog');if(log){const row=document.createElement('p');row.textContent='v1.7.15 · 포스트잇형 오른쪽 소미 놀이터 · 사진 감상 · 음성 · 친구';log.prepend(row)}
+ const v=$('sgMemoVersion');if(v)v.textContent='v1.7.16';const log=$('sgMemoVersionLog');if(log){const row=document.createElement('p');row.textContent='v1.7.15 · 포스트잇형 오른쪽 소미 놀이터 · 사진 감상 · 음성 · 친구';log.prepend(row)}
 };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();</script>
+<style id="sg-v1716-postit-layout">
+body.sg-right-rail{--sg-rail-width:clamp(84px,8.9vw,112px);--sg-rail-space:calc(var(--sg-rail-width) + var(--sg-rail-right) + 4px)}
+body.sg-right-rail #sgRightRail{align-items:stretch;gap:4px;padding:5px 4px}
+body.sg-right-rail #sgRightRail>#diaryNav{align-self:stretch!important}
+body.sg-right-rail.sg-memo-editing #sgRightRail>#sgFairy,
+body.sg-right-rail #sgRightRail>#sgFairy{flex:1 1 0!important;align-self:stretch!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none}
+body.sg-right-rail #sgPlayClock{display:none!important}
+body.sg-right-rail #sgPlayStage{flex:1 1 auto!important;min-height:68px;max-height:none!important}
+body.sg-right-rail #sgPlaySprite{font-size:30px}
+body.sg-right-rail #sgFairyControls:not([hidden]){flex:0 0 auto!important;gap:4px!important;margin:0!important}
+body.sg-right-rail #sgFairyControls>button,body.sg-right-rail #sgVoiceToggle{min-height:29px!important;font-size:11px!important;border-radius:11px!important;padding:4px 2px!important}
+body.sg-right-rail #sgPlayFriends{flex:0 0 auto!important;margin-top:2px;padding:3px;gap:2px}
+body.sg-right-rail #sgFriendFace{width:100%;max-height:76px;aspect-ratio:1/1}
+body.sg-right-rail #sgPlayFriends button{min-height:27px!important;font-size:10px!important;line-height:1.15}
+body.sg-right-rail #sgRailMenuToggle{font-size:11px;min-height:28px}
+@media (max-height:480px) and (orientation:landscape){body.sg-right-rail #sgPlayStage{min-height:40px}body.sg-right-rail #sgFriendFace{max-height:34px;aspect-ratio:auto;font-size:24px}}
+</style>
+<script id="sg-v1716-layout-js">(()=>{
+ function init(){
+  const $=id=>document.getElementById(id),c=$('sgFairyControls'),pick=$('sgFairyPick'),zoom=$('sgFairyZoom'),random=$('sgFairyRandom');
+  if(!c||!pick||!zoom||!random)return;
+  pick.after(zoom);zoom.after(random);
+  const v=$('sgMemoVersion');if(v)v.textContent='v1.7.16';
+  const log=$('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1716"]')){const row=document.createElement('p');row.dataset.release='1716';row.textContent='v1.7.16 · 2026-12-22 · 포스트잇형 우측 놀이터 · 요정 자유 공간 · 메뉴 하단 고정 · 중복 시계 제거';log.prepend(row)}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ window.addEventListener('pageshow',init);
 })();</script>
 </body></html>
