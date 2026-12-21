@@ -1468,3 +1468,88 @@ const init=()=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();</script>
 <script id="sg-v172-version">(()=>{const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.2';})();</script>
+
+<!-- v1.7.4 compact writing UI; original memo and diary data remain untouched -->
+<style id="sg-v174-compact">
+body.sg-compact-writing #diaryNav{padding:3px 5px!important;gap:3px!important;min-height:0!important}
+body.sg-compact-writing #diaryNav button{padding:5px 7px!important;font-size:11px!important;min-height:28px!important}
+body.sg-compact-writing main{padding:3px 7px 58px!important}
+body.sg-compact-writing #diaryPane{padding:2px 8px!important;min-height:0!important}
+body.sg-compact-writing .sg-daily-title-row{margin:0!important;padding:0!important;min-height:0!important}
+body.sg-compact-writing .sg-daily-title-row h2{font-size:14px!important;margin:2px 0!important}
+body.sg-compact-writing .sg-daily-pager{gap:3px!important}
+body.sg-compact-writing .sg-daily-pager button,body.sg-compact-writing #diaryPane>.diaryActions button{padding:5px 7px!important;font-size:11px!important}
+body.sg-compact-writing #diaryPane>.diaryActions{margin:2px 0!important}
+body.sg-compact-writing #diaryPane>.diaryActions input{padding:4px!important;max-width:145px!important}
+body.sg-compact-writing #editView:not(.hidden){gap:3px!important;min-height:0!important;padding-bottom:0!important}
+body.sg-compact-writing #editView>.drawpanel{padding:4px!important;margin:0!important;border-radius:8px!important}
+body.sg-compact-writing .drawing-heading{min-height:0!important;margin:0!important}
+body.sg-compact-writing .drawing-heading strong{font-size:13px!important}
+body.sg-compact-writing .drawpanel>.toolbar{margin:3px 0!important;padding:2px!important;gap:4px!important;position:relative!important;top:auto!important}
+body.sg-compact-writing .drawpanel>.toolbar button{padding:5px 7px!important;font-size:12px!important;min-height:30px!important}
+body.sg-compact-writing .drawpanel>.toolbar label{font-size:11px!important}
+body.sg-compact-writing .drawpanel>.toolbar select{padding:4px!important;font-size:11px!important}
+body.sg-compact-writing #penTool,body.sg-compact-writing #eraserTool{min-width:72px!important;border-width:2px!important}
+body.sg-compact-writing #paperSurface{min-height:0!important}
+body.sg-compact-writing #drawing{min-height:0!important;height:min(64dvh,650px)!important;max-height:650px!important}
+body.sg-compact-writing #editView>#title,body.sg-compact-writing #editView>#category,body.sg-compact-writing #editView>#content{padding:6px 8px!important;min-height:34px!important;height:34px!important;font-size:13px!important}
+body.sg-compact-writing #editView>.toolbar{margin:3px 0!important}
+body.sg-compact-writing #diaryBottom{padding:3px 4px max(3px,env(safe-area-inset-bottom))!important;min-height:38px!important}
+body.sg-compact-writing #diaryBottom button{padding:5px 7px!important;font-size:11px!important;white-space:nowrap!important}
+body.sg-compact-writing .drawpanel>.toolbar:first-of-type > label,body.sg-compact-writing .drawpanel>.toolbar:first-of-type > #eraserOptions,body.sg-compact-writing .drawpanel>.toolbar:first-of-type > button[onclick="clearDrawing()"]{display:none!important}
+body.sg-compact-writing .drawpanel>.toolbar:nth-of-type(2) > label,body.sg-compact-writing .drawpanel>.toolbar:nth-of-type(2) > button[onclick="removePage()"],body.sg-compact-writing .drawpanel>.toolbar:nth-of-type(2) > .page-jump{display:none!important}
+body.sg-compact-writing.sg-tools-expanded .drawpanel>.toolbar:first-of-type > label,body.sg-compact-writing.sg-tools-expanded .drawpanel>.toolbar:first-of-type > #eraserOptions,body.sg-compact-writing.sg-tools-expanded .drawpanel>.toolbar:first-of-type > button[onclick="clearDrawing()"],body.sg-compact-writing.sg-tools-expanded .drawpanel>.toolbar:nth-of-type(2) > label,body.sg-compact-writing.sg-tools-expanded .drawpanel>.toolbar:nth-of-type(2) > button[onclick="removePage()"],body.sg-compact-writing.sg-tools-expanded .drawpanel>.toolbar:nth-of-type(2) > .page-jump{display:inline-flex!important}
+#sgCompactToggle{background:#eee0e9!important;color:#4c3150!important;border:1px solid #dfbfd0!important;min-width:72px!important}
+@media (max-width:749px){body.sg-compact-writing #drawing{height:min(60dvh,560px)!important}body.sg-compact-writing #diaryBottom button{font-size:10px!important;padding:4px!important}}
+</style>
+<script id="sg-v174-compact-script">(()=>{
+ const body=document.body;
+ const edit=document.getElementById('editView');
+ const panel=edit&&edit.querySelector('.drawpanel');
+ if(!panel)return;
+ const first=panel.querySelector('.toolbar');
+ if(first&&!document.getElementById('sgCompactToggle')){
+  const b=document.createElement('button');b.type='button';b.id='sgCompactToggle';b.textContent='⚙ 상세';b.title='펜 색상·굵기·종이·간격·입력 모드 등 펼치기';
+  b.addEventListener('click',()=>{const on=body.classList.toggle('sg-tools-expanded');b.textContent=on?'⚙ 접기':'⚙ 상세'});
+  first.append(b);
+ }
+ function refresh(){const active=!edit.classList.contains('hidden')&&(body.classList.contains('writing-mode')||body.classList.contains('diary-writing'));body.classList.toggle('sg-compact-writing',active)}
+ new MutationObserver(refresh).observe(edit,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(refresh).observe(body,{attributes:true,attributeFilter:['class']});
+ refresh();
+ const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.4';
+})();</script>
+
+<style id="sg-v175-no-waste">
+/* v1.7.5: hide redundant fields, preserve their values and all saved strokes */
+body.sg-compact-writing #editView>.drawpanel>.sub{display:none!important}
+body.sg-compact-writing #editView>.extras{display:none!important}
+body.sg-compact-writing #editView>.toolbar{display:none!important}
+body.sg-compact-writing #editView>#status{display:none!important}
+body.sg-compact-writing.diary-writing #editView>#title,
+body.sg-compact-writing.diary-writing #editView>#category,
+body.sg-compact-writing.diary-writing #editView>#content{display:none!important}
+body.sg-compact-writing.sg-fields-expanded #editView>#title,
+body.sg-compact-writing.sg-fields-expanded #editView>#category,
+body.sg-compact-writing.sg-fields-expanded #editView>#content,
+body.sg-compact-writing.sg-fields-expanded #editView>.extras,
+body.sg-compact-writing.sg-fields-expanded #editView>.toolbar,
+body.sg-compact-writing.sg-fields-expanded #editView>#status{display:block!important}
+body.sg-compact-writing #drawing{height:clamp(380px,calc(100dvh - 235px),850px)!important;max-height:none!important}
+body.sg-compact-writing #paperSurface{margin:0!important}
+body.sg-compact-writing #diaryPane{padding-bottom:0!important}
+body.sg-compact-writing #editView{margin-bottom:0!important}
+#sgFieldsToggle{background:#f1e5ed!important;color:#493441!important;font-size:12px!important}
+@media(max-width:749px){body.sg-compact-writing #drawing{height:clamp(300px,calc(100dvh - 225px),750px)!important}}
+</style>
+<script id="sg-v175-no-waste-script">(()=>{
+ const panel=document.querySelector('#editView .drawpanel');
+ if(!panel)return;
+ const heading=panel.querySelector('.drawing-heading');
+ if(heading&&!document.getElementById('sgFieldsToggle')){
+  const b=document.createElement('button');b.id='sgFieldsToggle';b.type='button';b.textContent='▸ 추가 입력';
+  b.onclick=()=>{const open=document.body.classList.toggle('sg-fields-expanded');b.textContent=open?'▾ 추가 입력 접기':'▸ 추가 입력'};
+  heading.appendChild(b);
+ }
+ const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.5';
+})();</script>
