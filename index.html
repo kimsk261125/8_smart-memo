@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#f9dce9"><title>상근이의 스마트 메모</title><style>*{box-sizing:border-box}body{margin:0;background:#fff4f8;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#40343b}header{background:#f9dce9;padding:18px 18px 14px;position:sticky;top:0}h1{font-size:21px;margin:0 0 5px}.sub{font-size:12px;color:#806b76}main{padding:16px 16px 95px;max-width:700px;margin:auto}input,textarea,select{font:inherit;width:100%;border:1px solid #ebc9d8;border-radius:12px;padding:12px;background:white;color:#40343b}textarea{min-height:180px;resize:vertical}canvas{display:block;width:100%;height:360px;background:#fff;touch-action:none;border:1px solid #ebc9d8;border-radius:12px}.drawpanel{margin-top:12px;background:#fffafd;border:1px solid #f0d9e3;padding:12px;border-radius:14px}.drawpanel label{font-size:13px}.drawpanel input[type=range]{width:110px;padding:0;vertical-align:middle}.drawpanel input[type=color]{width:44px;height:38px;padding:2px;vertical-align:middle}.drawpanel button{padding:9px 11px}button{border:0;border-radius:12px;padding:11px 14px;background:#e8a8c5;color:#402837;font-weight:650;font-size:15px}button.secondary{background:#f3e2ea}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.memo{background:white;border:1px solid #f0d9e3;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}.memo strong{display:block;margin-bottom:5px}.memo small{color:#927e88}.memo p{margin:8px 0 0;white-space:pre-wrap;color:#6c5a64;font-size:14px}.hidden{display:none}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eed5df;display:flex;justify-content:space-around;padding:9px 6px max(12px,env(safe-area-inset-bottom))}nav button{background:transparent;font-size:13px;padding:9px}.active{color:#b44e83}#status{font-size:12px;color:#91677d;min-height:18px}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#f9dce9"><title>상근이의 스마트 메모</title><style>*{box-sizing:border-box}body{margin:0;background:#fff4f8;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#40343b}header{background:#f9dce9;padding:18px 18px 14px;position:sticky;top:0}h1{font-size:21px;margin:0 0 5px}.sub{font-size:12px;color:#806b76}main{padding:16px 16px 95px;max-width:700px;margin:auto}input,textarea,select{font:inherit;width:100%;border:1px solid #ebc9d8;border-radius:12px;padding:12px;background:white;color:#40343b}textarea{min-height:180px;resize:vertical}canvas{display:block;width:100%;height:360px;background:#fff;touch-action:none;border:1px solid #ebc9d8;border-radius:12px}.drawpanel{margin-top:12px;background:#fffafd;border:1px solid #f0d9e3;padding:12px;border-radius:14px}.drawpanel label{font-size:13px}.drawpanel input[type=range]{width:110px;padding:0;vertical-align:middle}.drawpanel input[type=color]{width:44px;height:38px;padding:2px;vertical-align:middle}.drawpanel button{padding:9px 11px}button{border:0;border-radius:12px;padding:11px 14px;background:#e8a8c5;color:#402837;font-weight:650;font-size:15px}button.secondary{background:#f3e2ea}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.memo{background:white;border:1px solid #f0d9e3;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}.memo strong{display:block;margin-bottom:5px}.memo small{color:#927e88}.memo p{margin:8px 0 0;white-space:pre-wrap;color:#6c5a64;font-size:14px}.hidden{display:none}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eed5df;display:flex;justify-content:space-around;padding:9px 6px max(12px,env(safe-area-inset-bottom))}nav button{background:transparent;font-size:13px;padding:9px}.active{color:#b44e83}#status{font-size:12px;color:#91677d;min-height:18px}
 @media(min-width:800px){main{max-width:1100px}.drawpanel canvas{height:600px}header{padding-left:32px}}
 #drawing{height:520px;background-color:white} .extras{background:#fff;border:1px solid #eed5df;border-radius:14px;padding:12px;margin-top:12px}.extras img{max-width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin:6px}.hint{font-size:12px;color:#8d7181;margin:8px 0}.toolbar button{cursor:pointer}
 
@@ -1379,7 +1379,7 @@ let startup=setTimeout(()=>{if(diaryTab==='cover'&&!['INPUT','TEXTAREA','CANVAS'
   if(!p)return;
   if(p.parentElement!==document.body&&!p.closest('#sgRightRail'))document.body.appendChild(p);
   p.hidden=false;p.removeAttribute('hidden');
-  p.style.setProperty('display','block','important');
+  p.style.removeProperty('display');
   p.style.setProperty('visibility','visible','important');
   p.style.setProperty('z-index','2147483000','important');
  }
@@ -1413,7 +1413,7 @@ function ensure(){
  const headerVersion=document.getElementById('sgMemoVersion');if(headerVersion)headerVersion.textContent='v1.7.6';
  let bar=document.getElementById('sgV176Bar');if(!bar){bar=document.createElement('div');bar.id='sgV176Bar';document.body.append(bar)}
  if(!bar.querySelector('[data-action="version"]')){const b=document.createElement('button');b.dataset.action='version';b.type='button';b.textContent='메모 v1.7.6';b.onclick=()=>alert('스마트 메모 v1.7.6\n추가 입력·요정 놀이터 접근 복구\n기존 메모와 사진 데이터 유지');bar.append(b)}
- if(!bar.querySelector('[data-action="fairy"]')){const b=document.createElement('button');b.dataset.action='fairy';b.type='button';b.textContent='🧚 소미 놀이터';b.onclick=()=>{const p=document.getElementById('sgFairy');if(!p){alert('요정 놀이터 초기화에 실패했습니다. 파일을 다시 열어주세요.');return}p.hidden=false;p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');p.style.setProperty('left','auto','important');p.style.setProperty('top','auto','important');p.style.setProperty('right','8px','important');p.style.setProperty('bottom','calc(env(safe-area-inset-bottom,0px) + 18vh)','important');p.classList.remove('sg-fairy-moved');const c=document.getElementById('sgFairyControls');if(c)c.hidden=false;p.classList.add('expanded')};bar.append(b)}
+ if(!bar.querySelector('[data-action="fairy"]')){const b=document.createElement('button');b.dataset.action='fairy';b.type='button';b.textContent='🧚 소미 놀이터';b.onclick=()=>{const p=document.getElementById('sgFairy');if(!p){alert('요정 놀이터 초기화에 실패했습니다. 파일을 다시 열어주세요.');return}p.hidden=false;p.style.removeProperty('display');p.style.setProperty('visibility','visible','important');p.style.setProperty('left','auto','important');p.style.setProperty('top','auto','important');p.style.setProperty('right','8px','important');p.style.setProperty('bottom','calc(env(safe-area-inset-bottom,0px) + 18vh)','important');p.classList.remove('sg-fairy-moved');const c=document.getElementById('sgFairyControls');if(c)c.hidden=false;p.classList.add('expanded')};bar.append(b)}
  const panel=document.querySelector('#editView .drawpanel');const heading=panel?.querySelector('.drawing-heading');
  if(heading&&!document.getElementById('sgFieldsToggle')){const b=document.createElement('button');b.type='button';b.id='sgFieldsToggle';b.textContent='▸ 추가 입력';b.onclick=()=>{const open=document.body.classList.toggle('sg-fields-expanded');b.textContent=open?'▾ 추가 입력 접기':'▸ 추가 입력'};heading.append(b)}
 }
@@ -1671,7 +1671,7 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  const finalize=()=>{
   const bar=document.getElementById('sgV176Bar'),head=document.querySelector('.sg-memo-header');
   if(bar&&head&&bar.parentNode!==head)head.append(bar);
-  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.16';
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.17';
   const button=bar?.querySelector('[data-action="fairy"]');
   if(button)button.onclick=()=>{
    const panel=document.getElementById('sgFairy'),controls=document.getElementById('sgFairyControls');
@@ -1756,9 +1756,9 @@ body.sg-right-rail #sgRightRail #sgFairyToggle{width:100%;margin:0}
 </style>
 <script id="sg-memo-v1714-release">(()=>{
  const update=()=>{
-  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.16';
+  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.17';
   const log=document.getElementById('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1714"]')){const p=document.createElement('p');p.dataset.release='1714';p.textContent='v1.7.14 · 2026-12-22 · 가로 전체화면 오른쪽 목차 상단 · 놀이터 하단 고정 및 위로 펼치기';log.prepend(p);}
-  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.16';
+  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.17';
   const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.16');
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});else update();
@@ -1830,7 +1830,7 @@ const init=()=>{
  new MutationObserver(layout).observe(document.body,{attributes:true,attributeFilter:['class']});layout();
  const bar=document.querySelector('#sgV176Bar [data-action="fairy"]');if(bar){const old=bar.onclick;bar.onclick=()=>{if(document.body.classList.contains('sg-right-rail')){$('sgPlaySprite').click()}else old?.()}}
  const fullActions=document.querySelector('#sgFairyFull .sgFairyFullActions');if(fullActions){const del=document.createElement('button');del.type='button';del.textContent='사진 삭제';del.onclick=()=>$('sgFairyClear').click();fullActions.insertBefore(del,$('sgFairyFullClose'));}
- const v=$('sgMemoVersion');if(v)v.textContent='v1.7.16';const log=$('sgMemoVersionLog');if(log){const row=document.createElement('p');row.textContent='v1.7.15 · 포스트잇형 오른쪽 소미 놀이터 · 사진 감상 · 음성 · 친구';log.prepend(row)}
+ const v=$('sgMemoVersion');if(v)v.textContent='v1.7.17';const log=$('sgMemoVersionLog');if(log){const row=document.createElement('p');row.textContent='v1.7.15 · 포스트잇형 오른쪽 소미 놀이터 · 사진 감상 · 음성 · 친구';log.prepend(row)}
 };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();</script>
@@ -1856,10 +1856,38 @@ body.sg-right-rail #sgRailMenuToggle{font-size:11px;min-height:28px}
   const $=id=>document.getElementById(id),c=$('sgFairyControls'),pick=$('sgFairyPick'),zoom=$('sgFairyZoom'),random=$('sgFairyRandom');
   if(!c||!pick||!zoom||!random)return;
   pick.after(zoom);zoom.after(random);
-  const v=$('sgMemoVersion');if(v)v.textContent='v1.7.16';
+  const v=$('sgMemoVersion');if(v)v.textContent='v1.7.17';
   const log=$('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1716"]')){const row=document.createElement('p');row.dataset.release='1716';row.textContent='v1.7.16 · 2026-12-22 · 포스트잇형 우측 놀이터 · 요정 자유 공간 · 메뉴 하단 고정 · 중복 시계 제거';log.prepend(row)}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
  window.addEventListener('pageshow',init);
+})();</script>
+<style id="sg-v1717-postit-rail">
+body.sg-right-rail{--sg-rail-width:clamp(84px,8.9vw,142px);--sg-rail-right:0px;--sg-rail-space:var(--sg-rail-width)}
+body.sg-right-rail #sgRightRail{position:fixed!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;height:100vh;height:100dvh;width:var(--sg-rail-width)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px;padding:calc(env(safe-area-inset-top,0px) + clamp(8px,13vh,92px)) 5px max(5px,env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow:hidden!important;background:#fbe7f1}
+body.sg-right-rail #sgRightRail[hidden]{display:none!important}
+body.sg-right-rail #sgRightRail>#sgFairy{display:flex!important;flex-direction:column!important;flex:1 1 0%!important;width:100%!important;min-height:0!important;height:0!important;max-height:none!important;justify-content:flex-start!important;overflow-y:auto!important;overflow-x:hidden!important}
+body.sg-right-rail #sgRightRail>#sgFairy>#sgPlayStage{flex:1 0 70px!important;min-height:70px!important;height:auto!important;overflow:hidden!important}
+body.sg-right-rail #sgRightRail>#sgFairy>#sgFairyControls:not([hidden]){display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:5px!important}
+body.sg-right-rail #sgRightRail #sgVoiceToggle,body.sg-right-rail #sgRightRail #sgPlayFriends,body.sg-right-rail #sgRightRail #sgPlayVoice{flex:0 0 auto!important}
+body.sg-right-rail #sgPlaySprite{font-size:clamp(28px,3.5vw,38px);animation:sgPlayFloat1717 9s ease-in-out infinite alternate}
+@keyframes sgPlayFloat1717{0%{top:22%;transform:translate(-58%,-50%) rotate(-7deg)}45%{top:52%;transform:translate(-35%,-50%) rotate(7deg)}100%{top:76%;transform:translate(-60%,-50%) rotate(-5deg)}}
+body.sg-right-rail #sgPlayMessage{font-size:12px;margin-bottom:4px}
+body.sg-right-rail #sgFairyControls>button,body.sg-right-rail #sgVoiceToggle{min-height:28px!important;font-size:11px!important;border-radius:11px!important;font-weight:600}
+body.sg-right-rail #sgPlayFriends{margin:2px 0 0!important;gap:3px;padding:3px}
+body.sg-right-rail #sgFriendFace{max-height:none!important;min-height:34px;aspect-ratio:1/1;font-size:38px}
+body.sg-right-rail #sgRailMenuToggle{flex:0 0 auto!important}
+@media(max-height:540px) and (orientation:landscape){body.sg-right-rail #sgRightRail{padding-top:max(5px,env(safe-area-inset-top,0px));gap:3px}body.sg-right-rail #sgRightRail>#sgFairy>#sgPlayStage{flex-basis:32px!important;min-height:32px!important}body.sg-right-rail #sgFriendFace{max-height:38px!important;aspect-ratio:auto;font-size:25px}body.sg-right-rail #sgFairyControls>button,body.sg-right-rail #sgVoiceToggle{min-height:25px!important}}
+@media(prefers-reduced-motion:reduce){body.sg-right-rail #sgPlaySprite{animation:none}}
+</style>
+<script id="sg-v1717-release">(()=>{
+ function sync(){
+  const p=document.getElementById('sgFairy');if(p){p.style.removeProperty('display');if(document.body.classList.contains('sg-right-rail')){p.classList.remove('sg-fairy-moved');for(const key of ['left','top','right','bottom'])p.style.removeProperty(key);}}
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.17';
+  const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.17');
+  const log=document.getElementById('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1717"]')){const row=document.createElement('p');row.dataset.release='1717';row.textContent='v1.7.17 · 2026-12-22 · 오른쪽 끝 놀이터 고정 · 중앙 요정 활동 공간 확장 · 사진 및 친구 메뉴 하단 정렬';log.prepend(row);}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
+ window.addEventListener('pageshow',sync);
 })();</script>
 </body></html>
