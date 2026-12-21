@@ -1671,7 +1671,7 @@ body.sg-compact-writing #editView .toolbar select{width:auto!important;max-width
  const finalize=()=>{
   const bar=document.getElementById('sgV176Bar'),head=document.querySelector('.sg-memo-header');
   if(bar&&head&&bar.parentNode!==head)head.append(bar);
-  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.13';
+  const badge=document.getElementById('sgMemoVersion');if(badge)badge.textContent='v1.7.14';
   const button=bar?.querySelector('[data-action="fairy"]');
   if(button)button.onclick=()=>{
    const panel=document.getElementById('sgFairy'),controls=document.getElementById('sgFairyControls');
@@ -1730,12 +1730,12 @@ body.sg-right-rail:has(#sgFairyFull:not([hidden])) #sgRightRail{visibility:hidde
    const on=wide.matches&&body.classList.contains('sg-memo-editing')&&!body.classList.contains('sg-memo-normal');
    if(body.classList.contains('sg-right-rail')!==on)body.classList.toggle('sg-right-rail',on);
    if(on){
-    if(fairy.parentNode!==rail||nav.parentNode!==rail){rail.prepend(fairy);rail.append(nav);menu(false)}
+    if(fairy.parentNode!==rail||nav.parentNode!==rail){rail.append(nav,fairy);fairy.prepend(document.getElementById('sgFairyControls'));menu(false)}
     rail.hidden=false;
    }else{
     rail.hidden=true;
     if(nav.parentNode===rail){nav.hidden=false;navSlot.after(nav)}
-    if(fairy.parentNode===rail)fairySlot.after(fairy);
+    if(fairy.parentNode===rail){fairySlot.after(fairy);fairy.prepend(document.getElementById('sgFairyToggle'));}
    }
   }
   if(wide.addEventListener)wide.addEventListener('change',sync);else wide.addListener?.(sync);
@@ -1743,5 +1743,25 @@ body.sg-right-rail:has(#sgFairyFull:not([hidden])) #sgRightRail{visibility:hidde
   window.addEventListener('pageshow',sync);sync();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();</script>
+
+<style id="sg-memo-v1714-right-bottom">
+body.sg-right-rail #sgRightRail{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;overflow:hidden}
+body.sg-right-rail #sgRailMenuToggle{grid-row:1}
+body.sg-right-rail #sgRightRail>#diaryNav{grid-row:2;min-height:0;max-height:100%!important;align-self:start;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box}
+body.sg-right-rail #sgRightRail>#diaryNav button{flex:0 0 auto}
+body.sg-right-rail #sgRightRail>#sgFairy{grid-row:3;align-self:end;min-width:0}
+body.sg-right-rail #sgRightRail #sgFairyControls:not([hidden]){max-height:min(40dvh,calc(100dvh - 118px));overflow-y:auto;overscroll-behavior:contain;margin-bottom:4px}
+body.sg-right-rail #sgRightRail #sgFairyToggle{width:100%;margin:0}
+</style>
+<script id="sg-memo-v1714-release">(()=>{
+ const update=()=>{
+  const v=document.getElementById('sgMemoVersion');if(v)v.textContent='v1.7.14';
+  const log=document.getElementById('sgMemoVersionLog');if(log&&!log.querySelector('[data-release="1714"]')){const p=document.createElement('p');p.dataset.release='1714';p.textContent='v1.7.14 · 2026-12-22 · 가로 전체화면 오른쪽 목차 상단 · 놀이터 하단 고정 및 위로 펼치기';log.prepend(p);}
+  const bar=document.querySelector('#sgV176Bar [data-action="version"]');if(bar)bar.textContent='메모 v1.7.14';
+  const sub=document.querySelector('header .sub');if(sub)sub.textContent=sub.textContent.replace(/v1\.\d+\.\d+/g,'v1.7.14');
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});else update();
+ window.addEventListener('pageshow',update);
 })();</script>
 </body></html>
